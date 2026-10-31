@@ -13,9 +13,11 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Moon,
   Rocket,
   Send,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
 import { achievements, certifications, education, profile, projects, skillGroups } from './portfolioData';
@@ -62,7 +64,14 @@ function Reveal({ children, className = '', delay = 0 }) {
   return <div ref={ref} className={`reveal ${visible ? 'is-visible' : ''} ${delay ? `reveal-delay-${delay}` : ''} ${className}`}>{children}</div>;
 }
 
-function Header({ active }) {
+function ThemeToggle({ theme, onToggle }) {
+  const lightMode = theme === 'light';
+  return <button className="theme-toggle" type="button" onClick={onToggle} aria-label={`Switch to ${lightMode ? 'dark' : 'light'} theme`} aria-pressed={lightMode} title={`Switch to ${lightMode ? 'dark' : 'light'} theme`}>
+    {lightMode ? <Moon size={17} /> : <Sun size={17} />}<span>{lightMode ? 'Dark' : 'Light'} mode</span>
+  </button>;
+}
+
+function Header({ active, theme, onThemeToggle }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
   return (
@@ -72,6 +81,7 @@ function Header({ active }) {
         <nav className="desktop-nav" aria-label="Main navigation">
           {navigation.map((item) => <a key={item.href} className={`nav-link ${active === item.href ? 'active' : ''}`} href={item.href}>{item.label}</a>)}
         </nav>
+        <ThemeToggle theme={theme} onToggle={onThemeToggle} />
         <a className="header-cta" href="/contact">Let’s connect <ArrowRight size={15} /></a>
         <button className="menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -273,6 +283,16 @@ function Contact() {
 }
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('ag-theme') === 'light' ? 'light' : 'dark'; }
+    catch { return 'dark'; }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle('light-theme', theme === 'light');
+    try { localStorage.setItem('ag-theme', theme); } catch { /* Ignore unavailable storage. */ }
+  }, [theme]);
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
+
   // Vite serves this app at nested paths too, so each portfolio page can be opened directly.
   const currentPath = window.location.pathname;
   const pathname = currentPath.endsWith('/') ? currentPath.slice(0, -1) || '/' : currentPath;
@@ -290,7 +310,7 @@ function App() {
     '/projects': <Projects />,
     '/contact': <Contact />,
   }[page];
-  return <div className="site-shell"><Header active={page} />{content}<Footer /></div>;
+  return <div className="site-shell"><Header active={page} theme={theme} onThemeToggle={toggleTheme} />{content}<Footer /></div>;
 }
 
 export default App;

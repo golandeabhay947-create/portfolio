@@ -1,773 +1,296 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Mail,
+  ArrowDownRight,
+  ArrowRight,
+  Award,
+  BriefcaseBusiness,
+
+  Code2,
   ExternalLink,
-  Download,
-  Menu,
-  X,
+  GraduationCap,
+  Layers3,
+  Mail,
   MapPin,
-  Phone,
+  Menu,
+  MessageCircle,
+  Rocket,
   Send,
-  ChevronRight,
-  Sun,
-  Moon,
-  Star,
+  Sparkles,
+  X,
 } from 'lucide-react';
-import {
-  achievements,
-  certifications,
-  education,
-  profile,
-  projects,
-  skillGroups,
-} from './portfolioData';
+import { achievements, certifications, education, profile, projects, skillGroups } from './portfolioData';
 import './styles.css';
 
-/* ─── Inline SVG brand icons ─────────────────────────────────────────────── */
-function GitHubIcon({ size = 20 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-    </svg>
-  );
-}
+const navigation = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Stack', href: '/stack' },
+  { label: 'Experience', href: '/experience' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Contact', href: '/contact' },
+];
 
-function LinkedInIcon({ size = 20 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  );
-}
+const pageInfo = {
+  '/': ['Home', 'Abhay Golande — Software Engineer'],
+  '/about': ['About', 'About Abhay Golande'],
+  '/stack': ['Stack', 'Technology stack — Abhay Golande'],
+  '/experience': ['Experience', 'Experience & education — Abhay Golande'],
+  '/projects': ['Projects', 'Projects — Abhay Golande'],
+  '/contact': ['Contact', 'Contact Abhay Golande'],
+};
 
-/* ─── Theme hook ──────────────────────────────────────────────────────────── */
-function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const stored = localStorage.getItem('ag-theme');
-      if (stored) return stored;
-      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'light') root.classList.add('light');
-    else root.classList.remove('light');
-    try { localStorage.setItem('ag-theme', theme); } catch { /* ignore */ }
-  }, [theme]);
-  const toggle = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
-  return { theme, toggle };
-}
-
-/* ─── Intersection-observer scroll-reveal hook ───────────────────────────── */
-function useReveal(threshold = 0.12) {
+// Reveal each section once as it enters the viewport; honor reduced-motion preferences.
+function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // Respect prefers-reduced-motion
+    const node = ref.current;
+    if (!node) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisible(true);
-      return;
+      return undefined;
     }
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return [ref, visible];
-}
-
-/* ─── Animated Code Terminal ─────────────────────────────────────────────── */
-const CODE_SNIPPETS = [
-  { lang: 'python', lines: [
-    { t: 'cm', v: '# AI Engineer — Abhay Golande' },
-    { t: 'kw', v: 'import' },     { t: 'plain', v: ' tensorflow as tf' },
-    { t: 'kw', v: 'from' },       { t: 'plain', v: ' sklearn.model_selection ' }, { t: 'kw', v: 'import' }, { t: 'plain', v: ' train_test_split' },
-    { t: 'plain', v: '' },
-    { t: 'kw', v: 'def ' },       { t: 'fn', v: 'build_model' }, { t: 'plain', v: '(input_shape):' },
-    { t: 'plain', v: '  model = tf.keras.' }, { t: 'fn', v: 'Sequential' }, { t: 'plain', v: '([' },
-    { t: 'plain', v: '    tf.keras.layers.' }, { t: 'fn', v: 'Conv2D' }, { t: 'plain', v: '(' }, { t: 'nu', v: '32' }, { t: 'plain', v: ', (' }, { t: 'nu', v: '3' }, { t: 'plain', v: ',' }, { t: 'nu', v: '3' }, { t: 'plain', v: '), activation=' }, { t: 'str', v: "'relu'" }, { t: 'plain', v: '),' },
-    { t: 'plain', v: '    tf.keras.layers.' }, { t: 'fn', v: 'Dense' }, { t: 'plain', v: '(' }, { t: 'nu', v: '2' }, { t: 'plain', v: ', activation=' }, { t: 'str', v: "'softmax'" }, { t: 'plain', v: ')' },
-    { t: 'plain', v: '  ])' },
-    { t: 'kw', v: '  return' }, { t: 'plain', v: ' model' },
-    { t: 'plain', v: '' },
-    { t: 'cm', v: '# Training Alzheimer detection pipeline' },
-    { t: 'plain', v: 'model = ' }, { t: 'fn', v: 'build_model' }, { t: 'plain', v: '((' }, { t: 'nu', v: '224' }, { t: 'plain', v: ',' }, { t: 'nu', v: '224' }, { t: 'plain', v: ',' }, { t: 'nu', v: '3' }, { t: 'plain', v: '))' },
-    { t: 'plain', v: 'model.' }, { t: 'fn', v: 'fit' }, { t: 'plain', v: '(X_train, y_train, epochs=' }, { t: 'nu', v: '20' }, { t: 'plain', v: ')' },
-  ]},
-  { lang: 'javascript', lines: [
-    { t: 'cm', v: '// WanderLust — Full Stack Travel Platform' },
-    { t: 'kw', v: 'const' }, { t: 'plain', v: ' express = ' }, { t: 'fn', v: 'require' }, { t: 'plain', v: '(' }, { t: 'str', v: "'express'" }, { t: 'plain', v: ')' },
-    { t: 'kw', v: 'const' }, { t: 'plain', v: ' mongoose = ' }, { t: 'fn', v: 'require' }, { t: 'plain', v: '(' }, { t: 'str', v: "'mongoose'" }, { t: 'plain', v: ')' },
-    { t: 'plain', v: '' },
-    { t: 'kw', v: 'const' }, { t: 'plain', v: ' app = ' }, { t: 'fn', v: 'express' }, { t: 'plain', v: '()' },
-    { t: 'plain', v: '' },
-    { t: 'cm', v: '// Route: Get all listings' },
-    { t: 'plain', v: 'app.' }, { t: 'fn', v: 'get' }, { t: 'plain', v: '(' }, { t: 'str', v: "'/listings'" }, { t: 'plain', v: ', async (req, res) => {' },
-    { t: 'kw', v: '  const' }, { t: 'plain', v: ' listings = ' }, { t: 'kw', v: 'await' }, { t: 'plain', v: ' Listing.' }, { t: 'fn', v: 'find' }, { t: 'plain', v: '({})' },
-    { t: 'plain', v: '  res.' }, { t: 'fn', v: 'json' }, { t: 'plain', v: '({ success: ' }, { t: 'kw', v: 'true' }, { t: 'plain', v: ', data: listings })' },
-    { t: 'plain', v: '})' },
-    { t: 'plain', v: '' },
-    { t: 'cm', v: '// JWT Auth middleware' },
-    { t: 'kw', v: 'const' }, { t: 'plain', v: ' authenticate = (req, res, next) => {' },
-    { t: 'kw', v: '  const' }, { t: 'plain', v: ' token = req.session.' }, { t: 'fn', v: 'token' },
-    { t: 'kw', v: '  if ' }, { t: 'plain', v: '(!token) ' }, { t: 'kw', v: 'return' }, { t: 'plain', v: ' res.' }, { t: 'fn', v: 'redirect' }, { t: 'plain', v: '(' }, { t: 'str', v: "'/login'" }, { t: 'plain', v: ')' },
-    { t: 'fn', v: '  next' }, { t: 'plain', v: '()' },
-    { t: 'plain', v: '}' },
-  ]},
-  { lang: 'jsx', lines: [
-    { t: 'cm', v: '// TRIO HIMS — Healthcare SaaS UI' },
-    { t: 'kw', v: 'import' }, { t: 'plain', v: ' React, { useState } ' }, { t: 'kw', v: 'from' }, { t: 'plain', v: ' ' }, { t: 'str', v: "'react'" },
-    { t: 'plain', v: '' },
-    { t: 'kw', v: 'function' }, { t: 'plain', v: ' ' }, { t: 'fn', v: 'ModuleCard' }, { t: 'plain', v: '({ title, icon, desc }) {' },
-    { t: 'kw', v: '  const' }, { t: 'plain', v: ' [hovered, setHovered] = ' }, { t: 'fn', v: 'useState' }, { t: 'plain', v: '(' }, { t: 'kw', v: 'false' }, { t: 'plain', v: ')' },
-    { t: 'kw', v: '  return' }, { t: 'plain', v: ' (' },
-    { t: 'plain', v: '    <div' },
-    { t: 'plain', v: '      className=' }, { t: 'str', v: '`module-card ${hovered && "active"}`' },
-    { t: 'plain', v: '      onMouseEnter={() => ' }, { t: 'fn', v: 'setHovered' }, { t: 'plain', v: '(' }, { t: 'kw', v: 'true' }, { t: 'plain', v: ')}' },
-    { t: 'plain', v: '      onMouseLeave={() => ' }, { t: 'fn', v: 'setHovered' }, { t: 'plain', v: '(' }, { t: 'kw', v: 'false' }, { t: 'plain', v: ')}' },
-    { t: 'plain', v: '    >' },
-    { t: 'plain', v: '      <span>{icon}</span>' },
-    { t: 'plain', v: '      <h3>{title}</h3>' },
-    { t: 'plain', v: '      <p>{desc}</p>' },
-    { t: 'plain', v: '    </div>' },
-    { t: 'plain', v: '  )' },
-    { t: 'plain', v: '}' },
-  ]},
-];
-
-function CodeTerminal() {
-  const [snippetIdx, setSnippetIdx] = useState(0);
-  const [displayedLines, setDisplayedLines] = useState([]);
-  const [charPos, setCharPos] = useState(0);  // char position in current line text
-  const [lineIdx, setLineIdx] = useState(0);
-  const [showCursor, setShowCursor] = useState(true);
-  const [phase, setPhase] = useState('typing'); // 'typing' | 'pausing' | 'clearing'
-  const reduceMotion = useRef(
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-
-  const snippet = CODE_SNIPPETS[snippetIdx];
-
-  // Blink cursor
-  useEffect(() => {
-    const id = setInterval(() => setShowCursor((v) => !v), 530);
-    return () => clearInterval(id);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.unobserve(node);
+      }
+    }, { threshold: 0.12 });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
-
-  // If reduced-motion, show all lines statically
-  useEffect(() => {
-    if (reduceMotion.current) {
-      setDisplayedLines(snippet.lines.map((l) => ({ ...l, full: true })));
-      setPhase('pausing');
-    }
-  }, [snippet]);
-
-  // Type lines one by one
-  useEffect(() => {
-    if (reduceMotion.current) return;
-
-    if (phase === 'typing') {
-      const lines = snippet.lines;
-      if (lineIdx >= lines.length) {
-        setPhase('pausing');
-        return;
-      }
-      const currentLine = lines[lineIdx];
-      const fullText = currentLine.v;
-
-      if (charPos <= fullText.length) {
-        const delay = fullText.length === 0 ? 60 : Math.random() * 30 + 18;
-        const id = setTimeout(() => {
-          setDisplayedLines((prev) => {
-            const next = [...prev];
-            next[lineIdx] = { ...currentLine, v: fullText.slice(0, charPos) };
-            return next;
-          });
-          setCharPos((p) => p + 1);
-        }, delay);
-        return () => clearTimeout(id);
-      } else {
-        // Line complete, move to next
-        const id = setTimeout(() => {
-          setLineIdx((l) => l + 1);
-          setCharPos(0);
-        }, 40);
-        return () => clearTimeout(id);
-      }
-    }
-
-    if (phase === 'pausing') {
-      const id = setTimeout(() => setPhase('clearing'), 2800);
-      return () => clearTimeout(id);
-    }
-
-    if (phase === 'clearing') {
-      const id = setTimeout(() => {
-        setDisplayedLines([]);
-        setLineIdx(0);
-        setCharPos(0);
-        setSnippetIdx((i) => (i + 1) % CODE_SNIPPETS.length);
-        setPhase('typing');
-      }, 400);
-      return () => clearTimeout(id);
-    }
-  }, [phase, lineIdx, charPos, snippet]);
-
-  return (
-    <div className="code-terminal" aria-label="Animated code editor" aria-hidden="true">
-      {/* Terminal chrome */}
-      <div className="terminal-chrome">
-        <span className="t-dot t-red" />
-        <span className="t-dot t-yellow" />
-        <span className="t-dot t-green" />
-        <span className="t-filename">{snippet.lang === 'python' ? 'model.py' : snippet.lang === 'jsx' ? 'ModuleCard.jsx' : 'server.js'}</span>
-      </div>
-      {/* Line numbers + code */}
-      <div className="terminal-body">
-        {displayedLines.map((line, i) => (
-          <div className="t-line" key={i}>
-            <span className="t-linenum">{i + 1}</span>
-            <span className={`t-token t-${line.t}`}>{line.v}</span>
-            {i === displayedLines.length - 1 && phase === 'typing' && (
-              <span className={`t-cursor ${showCursor ? 'visible' : ''}`}>▌</span>
-            )}
-          </div>
-        ))}
-        {/* Cursor on empty state */}
-        {displayedLines.length === 0 && (
-          <div className="t-line">
-            <span className="t-linenum">1</span>
-            <span className={`t-cursor ${showCursor ? 'visible' : ''}`}>▌</span>
-          </div>
-        )}
-      </div>
-      {/* Status bar */}
-      <div className="terminal-status">
-        <span>{snippet.lang === 'python' ? 'Python' : snippet.lang === 'jsx' ? 'JSX' : 'JavaScript'}</span>
-        <span>UTF-8</span>
-        <span>Ln {Math.max(1, displayedLines.length)}</span>
-      </div>
-    </div>
-  );
+  return <div ref={ref} className={`reveal ${visible ? 'is-visible' : ''} ${delay ? `reveal-delay-${delay}` : ''} ${className}`}>{children}</div>;
 }
 
-/* ─── Fixed Left Sidebar ─────────────────────────────────────────────────── */
-function SideBar() {
+function Header({ active }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
   return (
-    <aside className="side-bar" aria-label="Social links">
-      <a href={`mailto:${profile.email}`} className="side-icon" title="Email">
-        <Mail size={17} />
-      </a>
-      <a href={profile.linkedin} target="_blank" rel="noreferrer" className="side-icon" title="LinkedIn">
-        <LinkedInIcon size={17} />
-      </a>
-      <a href={profile.github} target="_blank" rel="noreferrer" className="side-icon" title="GitHub">
-        <GitHubIcon size={17} />
-      </a>
-      <div className="side-bar-spacer" />
-      <div className="side-bar-line" />
-      <div className="side-bar-label">Connect</div>
-    </aside>
-  );
-}
-
-/* ─── Nav items ──────────────────────────────────────────────────────────── */
-const navItems = [
-  { label: 'About',      href: '#about' },
-  { label: 'Stack',      href: '#skills' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects',   href: '#projects' },
-  { label: 'Contact',    href: '#contact' },
-];
-
-/* ─── Navbar ─────────────────────────────────────────────────────────────── */
-function Navbar({ open, setOpen, theme, toggleTheme }) {
-  const close = () => setOpen(false);
-  return (
-    <header className="navbar">
-      <div className="nav-inner">
-        <a href="#top" className="nav-logo" onClick={close}>
-          <span className="nav-logo-arrow">&gt;</span>
-          Abhay Golande
-        </a>
-        <nav className="nav-links" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <a key={item.label} href={item.href} className="nav-link" onClick={close}>
-              {item.label}
-            </a>
-          ))}
+    <header className="site-header">
+      <div className="container header-inner">
+        <a className="brand" href="/" aria-label="Abhay Golande home"><img src="/assets/wordmark.png" alt="Abhay Golande Engineering Portfolio" /></a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {navigation.map((item) => <a key={item.href} className={`nav-link ${active === item.href ? 'active' : ''}`} href={item.href}>{item.label}</a>)}
         </nav>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <a href="#contact" className="nav-cta" onClick={close}>
-            Let&apos;s Connect
-          </a>
-          <button
-            className="theme-btn"
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <a
-            href="/Abhay_Golande_Resume_AI_Engineer.docx"
-            download
-            className="nav-resume-icon"
-            aria-label="Download Resume"
-          >
-            <Download size={15} />
-            <span className="tooltip">Download Resume</span>
-          </a>
-          <button
-            className="hamburger"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
+        <a className="header-cta" href="/contact">Let’s connect <ArrowRight size={15} /></a>
+        <button className="menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
-      {open && (
-        <nav className="mobile-menu" aria-label="Mobile navigation">
-          {navItems.map((item) => (
-            <a key={item.label} href={item.href} className="mobile-link" onClick={close}>
-              {item.label} <ChevronRight size={13} />
-            </a>
-          ))}
-          <button
-            className="mobile-link"
-            onClick={toggleTheme}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', borderBottom: '1px solid var(--border)', padding: '13px 0', width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'var(--mono)', fontSize: '12px', fontWeight: 500, letterSpacing: '0.10em', textTransform: 'uppercase', color: 'var(--on-muted)' }}
-          >
-            {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-          </button>
-          <a
-            href="/Abhay_Golande_Resume_AI_Engineer.docx"
-            download
-            className="btn btn-primary mobile-resume"
-            onClick={close}
-          >
-            Download Resume <Download size={12} />
-          </a>
-        </nav>
-      )}
+      {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">
+        {navigation.map((item) => <a key={item.href} onClick={closeMenu} className={`nav-link ${active === item.href ? 'active' : ''}`} href={item.href}>{item.label}</a>)}
+        <a className="header-cta" onClick={closeMenu} href="/contact">Let’s connect <ArrowRight size={15} /></a>
+      </nav>}
     </header>
   );
 }
 
-/* ─── Hero ───────────────────────────────────────────────────────────────── */
-function Hero() {
-  return (
-    <section id="top" className="hero shell">
-      <div className="hero-left animate-hero-left">
-        <div className="hero-badge-row">
-          <span className="hero-badge">AI Engineer · Full Stack Developer</span>
-          <span className="hero-badge-sep" />
-          <span className="hero-badge-status">SYSTEM_READY: TRUE</span>
+function Footer() {
+  return <footer className="site-footer">
+    <div className="container">
+      <div className="footer-top">
+        <div>
+          <a className="brand footer-brand" href="/" aria-label="Back to home"><img src="/assets/wordmark.png" alt="Abhay Golande" /></a>
+          <div className="footer-note">Building thoughtful software, one idea at a time.</div>
         </div>
-        <h1 className="hero-name">
-          ABHAY <span className="accent">GOLANDE</span>
-        </h1>
-        <p className="hero-summary">{profile.summary}</p>
-        <div className="hero-actions">
-          <a href="#projects" className="btn btn-primary">
-            View Selected Work <ExternalLink size={13} />
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="btn btn-outline">
-            GitHub Profile
-          </a>
+        <div className="footer-links">{navigation.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</div>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} Abhay Golande · Pune, India</span>
+        <div className="social-links">
+          <a className="social-link" href={profile.github} aria-label="GitHub" target="_blank" rel="noreferrer"><Code2 size={16} /></a>
+          <a className="social-link" href={profile.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer"><BriefcaseBusiness size={16} /></a>
+          <a className="social-link" href={`mailto:${profile.email}`} aria-label="Email"><Mail size={16} /></a>
         </div>
-      </div>
-
-      <div className="hero-right animate-hero-right">
-        <div className="hero-glow" />
-        <div className="hero-image-frame">
-          <CodeTerminal />
-          <div className="hero-image-caption">
-            <p>LOC: Pune, MH</p>
-            <p>UTC +5:30</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Stats Bar ──────────────────────────────────────────────────────────── */
-function StatsBar() {
-  const [ref, visible] = useReveal(0.1);
-  return (
-    <div ref={ref} className={`stats-bar shell reveal ${visible ? 'revealed' : ''}`}>
-      <div className="stat-item">
-        <div className="stat-value">7+</div>
-        <div className="stat-label">Projects Shipped</div>
-        <p className="stat-desc">AI/ML, full-stack, UI/UX, and frontend projects delivered.</p>
-      </div>
-      <div className="stat-item">
-        <div className="stat-value">9.33</div>
-        <div className="stat-label">CGPA / 10</div>
-        <p className="stat-desc">IIIT Pune — B.E. Information Technology, expected 2027.</p>
-      </div>
-      <div className="stat-item">
-        <div className="stat-value">AI + FS</div>
-        <div className="stat-label">Specialization</div>
-        <p className="stat-desc">Building AI-powered automation and full-stack applications.</p>
       </div>
     </div>
-  );
+  </footer>;
 }
 
-/* ─── About ──────────────────────────────────────────────────────────────── */
+function PageHero({ eyebrow, title, description }) {
+  return <section className="page-hero"><div className="container"><div className="page-hero-card">
+    <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
+    <h1>{title}</h1><p>{description}</p>
+  </div></div></section>;
+}
+
+const modules = [
+  { href: '/about', title: 'A little about me', text: 'The person behind the pixels: my path, perspective, and what I’m looking to build next.', icon: Sparkles },
+  { href: '/stack', title: 'Tools I work with', text: 'A considered toolkit spanning frontend, backend, product design, motion, and the fundamentals.', icon: Layers3, tags: ['React', 'Tailwind', 'Node.js', 'Figma'] },
+  { href: '/experience', title: 'My journey so far', text: 'Projects, learning milestones, and the experiences shaping my engineering craft.', icon: BriefcaseBusiness },
+  { href: '/projects', title: 'Selected projects', text: 'A closer look at practical products and experiments built to solve real problems.', icon: Code2 },
+  { href: '/contact', title: 'Let’s make something', text: 'Open to entry-level software engineering roles, internships, and thoughtful collaborations.', icon: MessageCircle },
+];
+
+function LandmarkFeature({ timeline = false }) {
+  return <article className={`surface-card landmark-feature ${timeline ? 'timeline-card' : ''}`}>
+    <div className="landmark-topline">
+      <span className="landmark-company-mark"><BriefcaseBusiness size={19} /></span>
+      <span className="current-badge"><span className="pulse-dot" />Currently working here <b>Internship</b></span>
+    </div>
+    <div className="landmark-heading">
+      <div><span className="landmark-kicker">Featured experience · Landmark Techedge</span><h2>Web &amp; UI/UX Development</h2><p>October 2026 – Present <span>·</span> Product design &amp; frontend development</p></div>
+      <span className="landmark-orbit" aria-hidden="true"><Sparkles size={23} /></span>
+    </div>
+    <div className="landmark-projects">
+      <div className="landmark-project"><span className="landmark-project-icon"><Layers3 size={16} /></span><div><b>Project 1 · TRIO HMS</b><p>Hospital management system</p>{timeline && <ul><li>Designing UI/UX and developing web interfaces for real-world hospital workflows.</li><li>Refining responsive frontend components to improve usability.</li><li>Contributing to selected backend development tasks with the project team.</li></ul>}<a href="/projects#trio-hms">Explore project <ArrowRight size={13} /></a></div></div>
+      <div className="landmark-project"><span className="landmark-project-icon cyan"><Sparkles size={16} /></span><div><b>Project 2 · JBT Trader</b><p>Industrial grease &amp; trading platform</p>{timeline && <ul><li>Designing and developing an animated, highly interactive website.</li><li>Building smooth-scroll effects, interface animations, and custom transitions.</li><li>Elevating the brand experience through responsive visual storytelling.</li></ul>}<a href="/projects#jbt-trader">Explore project <ArrowRight size={13} /></a></div></div>
+    </div>
+  </article>;
+}
+
+function ProjectArtwork({ project }) {
+  const label = project.visual === 'trio' ? 'TRIO HMS' : project.visual === 'jbt' ? 'JBT / TRADER' : 'BUILD / CREATE';
+  const sublabel = project.visual === 'trio' ? 'CARE OPERATIONS' : project.visual === 'jbt' ? 'INDUSTRIAL COMMERCE' : 'SELECTED WORK';
+  return <div className={`project-visual visual-${project.visual || 'default'}`} aria-hidden="true"><span className="visual-sublabel">{sublabel}</span><strong>{label}</strong><span className="visual-lines"><i /><i /><i /></span><span className="visual-spark"><ArrowDownRight size={24} /></span></div>;
+}
+
+function ProjectCard({ project, index = 0 }) {
+  return <Reveal delay={(index % 3) + 1}><article className={`surface-card project-card ${project.featured ? 'project-featured' : ''}`} id={project.id}>
+    <ProjectArtwork project={project} />
+    <span className="project-type">{project.type}</span><h2>{project.title}</h2><p>{project.description}</p>
+    <div className="project-tags">{project.stack.split(' · ').slice(0, 4).map((tag) => <span className="chip" key={tag}>{tag}</span>)}</div>
+    <div className="project-stack">{project.stack}</div>
+    {project.href ? <a className="text-link" href={project.href} target="_blank" rel="noreferrer">{project.linkLabel || 'View project'} <ExternalLink size={14} /></a> : <span className="text-link project-status">{project.linkLabel || 'Project details'} <Sparkles size={14} /></span>}
+  </article></Reveal>;
+}
+
+function Home() {
+  return <>
+    <main>
+      <section className="hero"><div className="container"><div className="hero-panel">
+        <img className="hero-art" src="/assets/hero.png" alt="Laptop surrounded by software development, cloud, and AI icons" />
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="eyebrow-dot" />Front-End Developer · UI/UX Engineer</span>
+          <h1>Designing the <span>web in motion.</span></h1>
+          <p>I’m Abhay Golande, an IT Engineering student and Front-End Developer currently interning at Landmark Techedge. I shape intuitive interfaces and interactive digital experiences.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="/projects">View my work <ArrowRight size={16} /></a>
+            <a className="button button-secondary" href="/contact">Hire me <Send size={15} /></a>
+          </div>
+          <div className="hero-footnote"><span className="status-dot" />Currently interning at Landmark Techedge</div>
+        </div>
+        <div className="hero-spacer" aria-hidden="true" />
+      </div></div></section>
+
+      <div className="container featured-experience-wrap"><Reveal><LandmarkFeature /></Reveal></div>
+
+      <div className="container metrics" aria-label="Portfolio highlights">
+        {[['9.33', 'B.E. CGPA'], ['6+', 'Projects built'], ['24 hr', 'Hackathon sprint'], ['2027', 'Graduation year']].map(([value, label], index) => <Reveal key={label} delay={index % 3 + 1}><div className="metric-card"><span className="metric-value">{value}</span><span className="metric-label">{label}</span></div></Reveal>)}
+      </div>
+
+      <section className="section"><div className="container">
+        <Reveal><div className="section-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />Explore the portfolio</span><h2>Everything I bring to the table.</h2></div><p>A quick tour through my background, technical toolkit, experience, and the work I’m proud to share.</p></div></Reveal>
+        <div className="module-grid">{modules.map(({ href, title, text, icon: Icon, tags }, index) => <Reveal key={href} delay={(index % 3) + 1}><article className="module-card">
+          <div className="module-top"><span className="module-icon"><Icon size={21} /></span><span className="module-number">0{index + 1} / 05</span></div>
+          <h3>{title}</h3><p>{text}</p>
+          {tags && <div className="module-tags">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+          <a className="text-link" href={href}>See in detail <ArrowRight size={15} /></a>
+        </article></Reveal>)}</div>
+      </div></section>
+
+      <section className="section home-project-section"><div className="container">
+        <Reveal><div className="section-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />On the workbench</span><h2>Currently shaping these experiences.</h2></div><p>Two active product tracks with distinct audiences, challenges, and interaction patterns.</p></div></Reveal>
+        <div className="project-grid">{projects.filter((project) => project.featured).slice(0, 2).map((project, index) => <ProjectCard project={project} index={index} key={project.title} />)}</div>
+        <a className="text-link all-projects-link" href="/projects">Browse all projects <ArrowRight size={15} /></a>
+      </div></section>
+
+      <div className="container"><CallToAction /></div>
+    </main>
+  </>;
+}
+
+function CallToAction() {
+  return <Reveal><section className="cta-strip"><div><h2>Have a good problem to solve?</h2><p>I’d love to hear what you’re building and how I can contribute.</p></div><a className="button" href="/contact">Start a conversation <ArrowRight size={15} /></a></section></Reveal>;
+}
+
 function About() {
-  const [ref, visible] = useReveal();
-  return (
-    <section id="about" className={`section shell reveal ${visible ? 'revealed' : ''}`} ref={ref}>
-      <div className="section-divider">
-        <div>
-          <div className="section-label">About Me</div>
-          <h2>Who I Am</h2>
-        </div>
-        <div className="section-divider-line" />
-        <div className="section-divider-code">PROFILE_DATA</div>
-      </div>
-      <div className="about-grid">
-        <div className="about-body">
-          <p>
-            I&apos;m a B.E. Information Technology student at the International Institute of
-            Information Technology, Pune — focused on building AI-powered and full-stack
-            applications.
-          </p>
-          <p>
-            My work spans computer vision, model training and evaluation, RESTful API design,
-            JWT authentication, and MVC architecture. I&apos;m seeking an AI Engineer, ML, GenAI,
-            or full-stack internship role where I can contribute to production-grade applications
-            and keep growing as an engineer.
-          </p>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '4px' }}>
-            <a href="/Abhay_Golande_Resume_AI_Engineer.docx" download className="btn btn-primary">
-              Download Resume <Download size={12} />
-            </a>
-            <a href="#contact" className="btn btn-outline">Get In Touch</a>
-          </div>
-        </div>
-        <div className="about-highlights">
-          {[
-            { label: 'Degree', value: 'B.E. Information Technology' },
-            { label: 'CGPA', value: '9.33 / 10' },
-            { label: 'Focus', value: 'AI / ML · Full Stack' },
-            { label: 'Status', value: 'Open to Internships', accent: true },
-          ].map(({ label, value, accent }, i) => (
-            <div className="highlight-card" key={label} style={{ animationDelay: `${i * 80}ms` }}>
-              <span className="highlight-label">{label}</span>
-              <span className={`highlight-value${accent ? ' accent-text' : ''}`}>{value}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  return <main><PageHero eyebrow="About me" title={<>Curious by nature.<br />Engineer by choice.</>} description="I’m an Information Technology student who loves connecting solid engineering fundamentals with ideas that make technology more useful." />
+    <section className="content-section"><div className="container content-grid">
+      <Reveal><article className="surface-card prose-card"><span className="eyebrow"><span className="eyebrow-dot" />My story</span><h2 style={{ marginTop: 14 }}>Building with purpose</h2><p>{profile.summary}</p><p>I’m currently pursuing my B.E. in Information Technology at the International Institute of Information Technology, Pune. Across classwork, independent builds, and hackathons, I’ve found that I’m happiest turning ambiguous ideas into clear, usable software.</p><p>I value curiosity, steady iteration, and writing code that is understandable as well as functional. I’m now looking for an entry-level opportunity where I can learn from a strong team and contribute from day one.</p></article></Reveal>
+      <Reveal delay={1}><article className="surface-card prose-card"><span className="eyebrow"><span className="eyebrow-dot" />At a glance</span><div className="about-highlights">
+        <div className="highlight"><strong>9.33 / 10</strong><span>Current academic CGPA</span></div><div className="highlight"><strong>Full stack</strong><span>From UI to APIs and data</span></div><div className="highlight"><strong>AI curious</strong><span>ML, deep learning & LLMs</span></div><div className="highlight"><strong>Pune, India</strong><span>Open to the right opportunity</span></div>
+      </div><div style={{ marginTop: 22 }}><a className="button button-primary" href="/Abhay_Golande_Resume_AI_Engineer.docx" download>Download résumé <ArrowDownRight size={16} /></a></div></article></Reveal>
+      <Reveal><article className="surface-card pad-card"><h2>What I care about</h2><div className="chip-list"><span className="chip">Thoughtful user experiences</span><span className="chip">Clear communication</span><span className="chip">Team collaboration</span><span className="chip">Continuous learning</span><span className="chip">Attention to detail</span></div></article></Reveal>
+      <Reveal delay={1}><article className="surface-card pad-card"><h2>Currently exploring</h2><p>Scroll-driven storytelling, accessible motion design, and the craft of making complex tools feel simple.</p><div className="chip-list"><span className="chip">GSAP</span><span className="chip">Design systems</span><span className="chip">Micro-interactions</span></div></article></Reveal>
+      <Reveal><article className="surface-card pad-card"><h2>Education</h2><div className="education-list">{education.slice(0, 1).map((item) => <div className="education-item" key={item.degree}><strong>{item.degree}</strong><span>{item.school}</span><span>{item.detail}</span></div>)}</div></article></Reveal>
+      <Reveal delay={1}><article className="surface-card pad-card"><h2>Certifications & learning</h2><ul>{certifications.map((item) => <li key={item}>{item}</li>)}</ul></article></Reveal>
+    </div></section><div className="container"><CallToAction /></div></main>;
 }
 
-/* ─── Skills / Stack ─────────────────────────────────────────────────────── */
-function Skills() {
-  const [ref, visible] = useReveal();
-  return (
-    <section id="skills" className="section section-alt">
-      <div ref={ref} className={`shell reveal ${visible ? 'revealed' : ''}`}>
-        <div className="skills-header">
-          <div>
-            <div className="section-label">TECHNICAL_STACK</div>
-            <h2 className="section-title">Technical<br />Ecosystem</h2>
-          </div>
-          <p className="skills-desc">
-            A production-focused ecosystem spanning AI/ML systems, full-stack web delivery,
-            and cloud operations — built through hands-on projects and academic rigor.
-          </p>
-        </div>
-        <div className="skill-cards">
-          {skillGroups.map((group, i) => (
-            <div className="skill-card" key={group.label} style={{ animationDelay: `${i * 70}ms` }}>
-              <div className="skill-card-header">
-                <span className="skill-card-title">{group.label}</span>
-                <span className="skill-card-num">0{i + 1}</span>
-              </div>
-              <div className="skill-tags">
-                {group.items.map((item, j) => (
-                  <span className="skill-tag" key={item} style={{ animationDelay: `${i * 70 + j * 30}ms` }}>
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+function Stack() {
+  const icons = [Code2, Layers3, BriefcaseBusiness, Sparkles, Rocket, GraduationCap];
+  return <main><PageHero eyebrow="Technology stack" title="The right tools for the right problem." description="A practical, growing toolkit across software engineering, web development, data, and AI. I’m always learning where each tool fits best." />
+    <section className="content-section"><div className="container"><div className="skill-grid">
+      {skillGroups.map((group, index) => { const Icon = icons[index % icons.length]; return <Reveal key={group.label} delay={(index % 3) + 1}><article className="surface-card skill-card"><h3><Icon size={19} />{group.label}</h3><div className="chip-list">{group.items.map((skill) => <span className="chip" key={skill}>{skill}</span>)}</div></article></Reveal>; })}
+    </div><Reveal><section className="surface-card pad-card" style={{ marginTop: 18 }}><h2>How I approach a new tool</h2><p>I start with the fundamentals, build a small working example, then apply it in a project where I can learn from real constraints. My strongest areas today are JavaScript/React, Python, and building full-stack workflows.</p></section></Reveal></div></section><div className="container"><CallToAction /></div></main>;
 }
 
-/* ─── Projects ───────────────────────────────────────────────────────────── */
-function ProjectCard({ project, index }) {
-  const [ref, visible] = useReveal(0.08);
-  const stackItems = project.stack.split('·').map((s) => s.trim());
-
-  return (
-    <article
-      ref={ref}
-      className={`project-card${project.featured ? ' project-card--featured' : ''} reveal ${visible ? 'revealed' : ''}`}
-      style={{ animationDelay: `${(index % 3) * 100}ms` }}
-    >
-      {/* Featured badge */}
-      {project.featured && (
-        <div className="project-featured-badge">
-          <Star size={10} /> Major Project
-        </div>
-      )}
-
-      <div className="project-card-bg" />
-      <div className="project-card-overlay" />
-
-      <div className="project-card-content">
-        <div className="project-type-tags">
-          <span className="project-cat-tag primary-tag">{project.type}</span>
-          {stackItems.slice(0, 3).map((tech) => (
-            <span className="project-cat-tag stack-tag" key={tech}>{tech}</span>
-          ))}
-        </div>
-        <h3 className="project-title">{project.title}</h3>
-        <p className="project-desc">{project.description}</p>
-        <div className="project-card-actions">
-          {project.github ? (
-            <a href={project.github} target="_blank" rel="noreferrer" className="proj-btn proj-btn-secondary">
-              <GitHubIcon size={11} /> GitHub
-            </a>
-          ) : (
-            <a href={profile.github} target="_blank" rel="noreferrer" className="proj-btn proj-btn-secondary">
-              <GitHubIcon size={11} /> GitHub
-            </a>
-          )}
-          {project.href ? (
-            <a href={project.href} target="_blank" rel="noreferrer" className="proj-btn proj-btn-primary">
-              Live Demo <ExternalLink size={11} />
-            </a>
-          ) : (
-            <span className="proj-btn proj-btn-secondary disabled">No Demo</span>
-          )}
-        </div>
-      </div>
-    </article>
-  );
+function Experience() {
+  return <main><PageHero eyebrow="Experience & learning" title="Designing live products at Landmark Techedge." description="My current internship brings together product thinking, responsive frontend development, and interactive web design across two distinct projects." />
+    <section className="content-section"><div className="container content-grid">
+      <div><Reveal><span className="eyebrow" style={{ marginBottom: 20 }}><span className="eyebrow-dot" />Experience timeline</span></Reveal><div className="timeline-wrap timeline">
+        <Reveal><LandmarkFeature timeline /></Reveal>
+        <Reveal><article className="surface-card timeline-card"><div className="timeline-head"><div><h3>Smart India Hackathon</h3><span className="timeline-company">Team project · Internship Application Platform</span></div><span className="date-pill">24-hour sprint</span></div><ul><li>Collaborated on a MERN-based internship platform with AI-assisted resume analysis and job matching.</li><li>Built JWT authentication and backend workflows, then tested against 100+ simulated user records.</li><li>Delivered a working prototype within the hackathon development sprint.</li></ul></article></Reveal>
+        <Reveal delay={1}><article className="surface-card timeline-card"><div className="timeline-head"><div><h3>Independent engineering projects</h3><span className="timeline-company">Full-stack · AI · Frontend</span></div><span className="date-pill">Ongoing</span></div><ul><li>Developed a full-stack travel listing platform with authentication, reviews, and RESTful APIs.</li><li>Explored image-based ML classification and responsive, component-driven interfaces.</li></ul></article></Reveal>
+        <Reveal delay={2}><article className="surface-card timeline-card"><div className="timeline-head"><div><h3>Continuous DSA practice</h3><span className="timeline-company">Problem solving · Fundamentals</span></div><span className="date-pill">Ongoing</span></div><ul><li>Consistently sharpening data structures and algorithms skills through LeetCode and GeeksforGeeks.</li><li>Building a strong base in OOP, operating systems, and computer networks.</li></ul></article></Reveal>
+      </div></div>
+      <div><Reveal><article className="surface-card pad-card"><h2><GraduationCap size={20} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--brand-orange)' }} />Education</h2><div className="education-list">{education.map((item) => <div className="education-item" key={item.degree}><strong>{item.degree}</strong><span>{item.school}</span><span>{item.detail}</span></div>)}</div></article></Reveal>
+        <Reveal delay={1}><article className="surface-card pad-card" style={{ marginTop: 16 }}><h2><Award size={19} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--brand-orange)' }} />Highlights</h2><ul>{achievements.map((item) => <li key={item}>{item}</li>)}</ul></article></Reveal></div>
+    </div></section><div className="container"><CallToAction /></div></main>;
 }
 
 function Projects() {
-  const [headerRef, headerVisible] = useReveal(0.1);
-  return (
-    <section id="projects" className="section shell">
-      <div ref={headerRef} className={`projects-header reveal ${headerVisible ? 'revealed' : ''}`}>
-        <div>
-          <div className="section-label">SELECTED_WORKS</div>
-          <h2 className="section-title">
-            Featured <span className="accent">Works</span>
-          </h2>
-        </div>
-        <a href={profile.github} target="_blank" rel="noreferrer">
-          Explore full archive →
-        </a>
-      </div>
-      <div className="projects-grid">
-        {projects.map((project, i) => (
-          <ProjectCard key={project.title} project={project} index={i} />
-        ))}
-      </div>
-    </section>
-  );
+  return <main><PageHero eyebrow="Selected work" title="Digital products with interaction at the center." description="Featured client work at Landmark Techedge alongside independent full-stack, AI, and frontend projects. Project references are labeled clearly where a public build is not available." />
+    <section className="content-section"><div className="container">
+      <div className="project-grid">{projects.map((project, index) => <ProjectCard project={project} index={index} key={project.title} />)}</div>
+      <div className="github-callout"><Code2 size={20} /><span>More experiments and code samples</span><a href={profile.github} target="_blank" rel="noreferrer">Visit GitHub profile <ExternalLink size={14} /></a></div>
+    </div></section><div className="container"><CallToAction /></div></main>;
 }
 
-/* ─── Experience / Education ─────────────────────────────────────────────── */
-function Experience() {
-  const [ref, visible] = useReveal();
-  return (
-    <section id="experience" className="section section-alt">
-      <div ref={ref} className={`shell reveal ${visible ? 'revealed' : ''}`}>
-        <div className="section-divider" style={{ marginBottom: '40px' }}>
-          <div>
-            <div className="section-label">HISTORY_LOG</div>
-            <h2>Education</h2>
-          </div>
-          <div className="section-divider-line" />
-          <div className="section-divider-code">ACADEMIC_RECORD</div>
-        </div>
-        <div className="exp-timeline">
-          {education.map((item, i) => (
-            <div className="exp-item" key={item.degree + item.detail} style={{ animationDelay: `${i * 100}ms` }}>
-              <div className="exp-header">
-                <div className="exp-org">
-                  {item.school}
-                  <span className="exp-role-badge">{item.degree}</span>
-                </div>
-                <div className="exp-date">{item.detail}</div>
-              </div>
-            </div>
-          ))}
-          <div className="exp-item" style={{ animationDelay: '300ms' }}>
-            <div className="exp-header">
-              <div className="exp-org">
-                Certifications
-                <span className="exp-role-badge">Recognition</span>
-              </div>
-            </div>
-            <div className="exp-highlights">
-              {certifications.map((cert) => (
-                <div className="exp-highlight-card" key={cert}>
-                  <div className="exp-highlight-title">Certificate</div>
-                  <p className="exp-highlight-text">{cert}</p>
-                </div>
-              ))}
-            </div>
-            <div className="exp-tags" style={{ marginTop: '12px' }}>
-              {achievements.map((a) => (
-                <span className="exp-tag" key={a}>
-                  {a.length > 90 ? a.slice(0, 90) + '…' : a}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Contact ────────────────────────────────────────────────────────────── */
 function Contact() {
-  const [ref, visible] = useReveal();
-  const submit = (e) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const subject = `Portfolio enquiry from ${data.get('name')}`;
-    const body = `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`;
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // Keep the form backend-free by preparing a message in the visitor's email client.
+  const submitForm = (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const subject = encodeURIComponent(`Portfolio enquiry from ${form.get('name')}`);
+    const body = encodeURIComponent(`Hi Abhay,\n\n${form.get('message')}\n\nFrom: ${form.get('name')} (${form.get('email')})`);
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
   };
-  return (
-    <section id="contact" className="contact-section">
-      <div className="contact-glow" />
-      <div ref={ref} className={`contact-inner reveal ${visible ? 'revealed' : ''}`}>
-        <div className="section-label" style={{ letterSpacing: '0.28em' }}>Available for opportunities</div>
-        <h2>Ready to build the next system?</h2>
-        <p>I&apos;m actively looking for AI, ML, GenAI, and full-stack internship roles. Feel free to reach out — I respond promptly.</p>
-        <a href={`mailto:${profile.email}`} className="contact-email-btn">{profile.email}</a>
-        <div className="contact-links-row">
-          <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="contact-link">
-            <Phone size={13} /> {profile.phone}
-          </a>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="contact-link">
-            <LinkedInIcon size={13} /> LinkedIn
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="contact-link">
-            <GitHubIcon size={13} /> GitHub
-          </a>
-          <span className="contact-link"><MapPin size={13} /> {profile.location}</span>
-        </div>
-        <div className="contact-form-wrap">
-          <form className="contact-form" onSubmit={submit}>
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="cf-name">Name</label>
-                <input id="cf-name" name="name" required autoComplete="name" placeholder="Your name" />
-              </div>
-              <div className="form-group">
-                <label htmlFor="cf-email">Email</label>
-                <input id="cf-email" name="email" type="email" required autoComplete="email" placeholder="your@email.com" />
-              </div>
-            </div>
-            <div className="form-group">
-              <label htmlFor="cf-msg">Message</label>
-              <textarea id="cf-msg" name="message" required rows={4} placeholder="What's on your mind?" />
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ justifyContent: 'center' }}>
-              Send Message <Send size={12} />
-            </button>
-            <p className="form-note">Submitting opens a pre-filled email in your mail app.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-  );
+  return <main><PageHero eyebrow="Contact" title="Let’s build something meaningful." description="I’m actively exploring entry-level Software Engineer opportunities and would be glad to connect about a role, collaboration, or interesting idea." />
+    <section className="content-section"><div className="container contact-layout">
+      <Reveal><article className="surface-card contact-card"><span className="eyebrow"><span className="eyebrow-dot" />Reach out</span><h2 style={{ marginTop: 14 }}>I’m just a message away.</h2><p>Have an opportunity or a project in mind? Send a note and I’ll get back to you.</p><div className="contact-options">
+        <a className="contact-option" href={`mailto:${profile.email}`}><span className="icon-box"><Mail size={18} /></span><span><small>Email</small><strong>{profile.email}</strong></span></a>
+        <a className="contact-option" href={profile.linkedin} target="_blank" rel="noreferrer"><span className="icon-box"><BriefcaseBusiness size={18} /></span><span><small>LinkedIn</small><strong>Connect with me</strong></span><ExternalLink size={14} /></a>
+        <div className="contact-option"><span className="icon-box"><MapPin size={18} /></span><span><small>Location</small><strong>{profile.location}</strong></span></div>
+      </div></article></Reveal>
+      <Reveal delay={1}><article className="surface-card contact-card"><h2>Send a message</h2><form className="contact-form" onSubmit={submitForm}>
+        <div className="form-row"><div className="field"><label htmlFor="name">Your name</label><input id="name" name="name" autoComplete="name" required placeholder="Jane Smith" /></div><div className="field"><label htmlFor="email">Email address</label><input id="email" type="email" name="email" autoComplete="email" required placeholder="jane@example.com" /></div></div>
+        <div className="field"><label htmlFor="message">What’s on your mind?</label><textarea id="message" name="message" required placeholder="Tell me a little about the opportunity or idea..." /></div>
+        <button className="button button-primary" type="submit">Open email draft <Send size={15} /></button><p className="form-note">This opens your email app with the message ready to send.</p>
+      </form></article></Reveal>
+    </div></section><div className="container"><CallToAction /></div></main>;
 }
 
-/* ─── Footer ─────────────────────────────────────────────────────────────── */
-function Footer() {
-  return (
-    <footer className="footer">
-      <div className="shell footer-inner">
-        <div className="footer-brand">
-          <h2>Abhay Golande</h2>
-          <div className="footer-status">
-            <span className="footer-pulse" />
-            Available for Internship Opportunities
-          </div>
-          <p className="footer-desc">
-            B.E. IT student at IIIT Pune building AI-powered and full-stack applications.
-            Passionate about ML, GenAI, system design, and turning complex ideas into
-            production-ready solutions.
-          </p>
-        </div>
-        <div>
-          <div className="footer-nav-label">Navigation</div>
-          <ul className="footer-nav-list">
-            {navItems.map((item) => (
-              <li key={item.label}><a href={item.href}>{item.label}</a></li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <div className="footer-nav-label">Social</div>
-          <div className="footer-social">
-            <a href={profile.github} target="_blank" rel="noreferrer" className="footer-social-icon" aria-label="GitHub">
-              <GitHubIcon size={15} />
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="footer-social-icon" aria-label="LinkedIn">
-              <LinkedInIcon size={15} />
-            </a>
-            <a href={`mailto:${profile.email}`} className="footer-social-icon" aria-label="Email">
-              <Mail size={15} />
-            </a>
-          </div>
-        </div>
-      </div>
-      <div className="shell footer-bottom">
-        © {new Date().getFullYear()} Abhay Golande — Built with React + Vite
-      </div>
-    </footer>
-  );
+function App() {
+  // Vite serves this app at nested paths too, so each portfolio page can be opened directly.
+  const currentPath = window.location.pathname;
+  const pathname = currentPath.endsWith('/') ? currentPath.slice(0, -1) || '/' : currentPath;
+  const page = pageInfo[pathname] ? pathname : '/';
+  useEffect(() => {
+    document.title = pageInfo[page][1];
+    if (window.location.hash) document.querySelector(window.location.hash)?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [page]);
+  const content = {
+    '/': <Home />,
+    '/about': <About />,
+    '/stack': <Stack />,
+    '/experience': <Experience />,
+    '/projects': <Projects />,
+    '/contact': <Contact />,
+  }[page];
+  return <div className="site-shell"><Header active={page} />{content}<Footer /></div>;
 }
 
-/* ─── App ────────────────────────────────────────────────────────────────── */
-export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { theme, toggle } = useTheme();
-  return (
-    <>
-      <SideBar />
-      <Navbar open={menuOpen} setOpen={setMenuOpen} theme={theme} toggleTheme={toggle} />
-      <main>
-        <Hero />
-        <StatsBar />
-        <About />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </>
-  );
-}
+export default App;

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="jbt-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b171c"/>
+      <stop offset="50%" stop-color="#10252b"/>
+      <stop offset="100%" stop-color="#050e11"/>
+    </linearGradient>
+    <linearGradient id="teal-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <filter id="glow-jbt" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#jbt-bg)" rx="16"/>
+  <circle cx="700" cy="110" r="140" fill="#06b6d4" opacity="0.12" filter="url(#glow-jbt)"/>
+  
+  <!-- Outer Window Frame -->
+  <rect x="36" y="28" width="728" height="394" rx="14" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(6, 182, 212, 0.3)" stroke-width="1.5"/>
+  <rect x="36" y="28" width="728" height="44" rx="14" fill="rgba(8, 20, 26, 0.95)"/>
+  <circle cx="62" cy="50" r="5" fill="#ef4444" opacity="0.85"/>
+  <circle cx="78" cy="50" r="5" fill="#eab308" opacity="0.85"/>
+  <circle cx="94" cy="50" r="5" fill="#22c55e" opacity="0.85"/>
+  
+  <text x="122" y="55" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc">JBT TRADER</text>
+  <rect x="230" y="41" width="150" height="18" rx="9" fill="rgba(6,182,212,0.15)" stroke="rgba(6,182,212,0.3)"/>
+  <text x="244" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="bold" fill="#22d3ee">INDUSTRIAL COMMERCE</text>
+
+  <!-- Hero Banner inside app -->
+  <rect x="54" y="88" width="692" height="136" rx="12" fill="linear-gradient(135deg, rgba(6,182,212,0.15) 0%, rgba(15,23,42,0.6) 100%)" stroke="rgba(6,182,212,0.2)"/>
+  <text x="80" y="128" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="bold" fill="#f8fafc">Premium Industrial Lubricants &amp; Greases</text>
+  <text x="80" y="152" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#94a3b8">B2B bulk supply chain, automated viscosity matching &amp; procurement engine</text>
+  <rect x="80" y="170" width="130" height="32" rx="16" fill="#06b6d4"/>
+  <text x="108" y="190" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="bold" fill="#042f2e">Request Quote</text>
+  <rect x="220" y="170" width="130" height="32" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)"/>
+  <text x="248" y="190" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="bold" fill="#f8fafc">Catalog 2026</text>
+
+  <!-- Product Category Cards -->
+  <g font-family="Plus Jakarta Sans, sans-serif">
+    <!-- Card 1 -->
+    <rect x="54" y="240" width="218" height="162" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(6,182,212,0.2)"/>
+    <circle cx="90" cy="276" r="18" fill="rgba(6,182,212,0.15)"/>
+    <text x="84" y="282" font-size="14" fill="#22d3ee">⚙️</text>
+    <text x="120" y="278" font-size="13" font-weight="bold" fill="#f8fafc">Lithium Greases</text>
+    <text x="70" y="312" font-size="10" fill="#94a3b8">NLGI Grade 00 to 3 heavy machinery heat-resistant formulations</text>
+    <rect x="70" y="356" width="90" height="24" rx="12" fill="rgba(6,182,212,0.1)"/>
+    <text x="84" y="372" font-size="9" font-weight="bold" fill="#22d3ee">In Stock · 500L+</text>
+
+    <!-- Card 2 -->
+    <rect x="290" y="240" width="218" height="162" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(6,182,212,0.2)"/>
+    <circle cx="326" cy="276" r="18" fill="rgba(14,165,233,0.15)"/>
+    <text x="320" y="282" font-size="14" fill="#38bdf8">🛢️</text>
+    <text x="356" y="278" font-size="13" font-weight="bold" fill="#f8fafc">Hydraulic Fluids</text>
+    <text x="306" y="312" font-size="10" fill="#94a3b8">ISO VG 32/46/68 anti-wear hydraulic oil for high-pressure systems</text>
+    <rect x="306" y="356" width="90" height="24" rx="12" fill="rgba(14,165,233,0.1)"/>
+    <text x="320" y="372" font-size="9" font-weight="bold" fill="#38bdf8">Certified ISO</text>
+
+    <!-- Card 3 -->
+    <rect x="526" y="240" width="220" height="162" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(6,182,212,0.2)"/>
+    <circle cx="562" cy="276" r="18" fill="rgba(16,185,129,0.15)"/>
+    <text x="556" y="282" font-size="14" fill="#34d399">📦</text>
+    <text x="592" y="278" font-size="13" font-weight="bold" fill="#f8fafc">Industrial Supply</text>
+    <text x="542" y="312" font-size="10" fill="#94a3b8">Direct B2B fleet logistics across Maharashtra industrial corridors</text>
+    <rect x="542" y="356" width="100" height="24" rx="12" fill="rgba(16,185,129,0.1)"/>
+    <text x="554" y="372" font-size="9" font-weight="bold" fill="#34d399">24h Dispatch</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="wl-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141c2b"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="sunset" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <filter id="glow-wl" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#wl-bg)" rx="16"/>
+  <circle cx="680" cy="110" r="130" fill="#f97316" opacity="0.12" filter="url(#glow-wl)"/>
+
+  <!-- Window Frame -->
+  <rect x="36" y="28" width="728" height="394" rx="14" fill="rgba(15, 23, 42, 0.88)" stroke="rgba(249, 115, 22, 0.3)" stroke-width="1.5"/>
+  <rect x="36" y="28" width="728" height="44" rx="14" fill="rgba(11, 17, 30, 0.95)"/>
+  <circle cx="62" cy="50" r="5" fill="#ef4444" opacity="0.85"/>
+  <circle cx="78" cy="50" r="5" fill="#eab308" opacity="0.85"/>
+  <circle cx="94" cy="50" r="5" fill="#22c55e" opacity="0.85"/>
+  
+  <text x="122" y="55" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc">WanderLust</text>
+  <rect x="230" y="41" width="130" height="18" rx="9" fill="rgba(249,115,22,0.15)" stroke="rgba(249,115,22,0.3)"/>
+  <text x="244" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="bold" fill="#fb923c">FULL-STACK MVC</text>
+
+  <!-- Search Filter Bar -->
+  <rect x="54" y="88" width="692" height="46" rx="23" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+  <text x="80" y="116" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#94a3b8">🔍  Anywhere in India  |  Any week  |  Add guests</text>
+  <circle cx="718" cy="111" r="16" fill="url(#sunset)"/>
+  <text x="712" y="115" font-size="11" fill="#fff">→</text>
+
+  <!-- Listing Cards -->
+  <!-- Card 1 -->
+  <g font-family="Plus Jakarta Sans, sans-serif">
+    <rect x="54" y="150" width="218" height="252" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(249,115,22,0.2)"/>
+    <!-- Image Box -->
+    <rect x="62" y="158" width="202" height="130" rx="8" fill="linear-gradient(135deg, #1e3a8a, #0369a1)"/>
+    <text x="120" y="228" font-size="28">🏔️</text>
+    <rect x="70" y="166" width="60" height="18" rx="4" fill="rgba(0,0,0,0.6)"/>
+    <text x="76" y="179" font-size="9" font-weight="bold" fill="#fff">⭐ 4.96</text>
+    <text x="64" y="308" font-size="12" font-weight="bold" fill="#f8fafc">Manali Pine Chalet</text>
+    <text x="64" y="324" font-size="10" fill="#94a3b8">Himalayan view · Mountain balcony</text>
+    <text x="64" y="342" font-size="10" fill="#94a3b8">Oct 12 - 18 · Hosted by Rohit</text>
+    <text x="64" y="380" font-size="13" font-weight="bold" fill="#f8fafc">₹4,200 <tspan font-size="10" font-weight="normal" fill="#94a3b8">/ night</tspan></text>
+
+    <!-- Card 2 -->
+    <rect x="290" y="150" width="218" height="252" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(249,115,22,0.2)"/>
+    <rect x="298" y="158" width="202" height="130" rx="8" fill="linear-gradient(135deg, #065f46, #0d9488)"/>
+    <text x="356" y="228" font-size="28">🌴</text>
+    <rect x="306" y="166" width="60" height="18" rx="4" fill="rgba(0,0,0,0.6)"/>
+    <text x="312" y="179" font-size="9" font-weight="bold" fill="#fff">⭐ 4.91</text>
+    <text x="300" y="308" font-size="12" font-weight="bold" fill="#f8fafc">Goa Beachfront Villa</text>
+    <text x="300" y="324" font-size="10" fill="#94a3b8">Private pool · 50m from Arabian Sea</text>
+    <text x="300" y="342" font-size="10" fill="#94a3b8">Nov 2 - 8 · Superhost</text>
+    <text x="300" y="380" font-size="13" font-weight="bold" fill="#f8fafc">₹8,500 <tspan font-size="10" font-weight="normal" fill="#94a3b8">/ night</tspan></text>
+
+    <!-- Card 3 -->
+    <rect x="526" y="150" width="220" height="252" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(249,115,22,0.2)"/>
+    <rect x="534" y="158" width="204" height="130" rx="8" fill="linear-gradient(135deg, #831843, #be185d)"/>
+    <text x="592" y="228" font-size="28">🏰</text>
+    <rect x="542" y="166" width="60" height="18" rx="4" fill="rgba(0,0,0,0.6)"/>
+    <text x="548" y="179" font-size="9" font-weight="bold" fill="#fff">⭐ 4.88</text>
+    <text x="536" y="308" font-size="12" font-weight="bold" fill="#f8fafc">Udaipur Heritage Palace</text>
+    <text x="536" y="324" font-size="10" fill="#94a3b8">Lake Pichola view · Royal Courtyard</text>
+    <text x="536" y="342" font-size="10" fill="#94a3b8">Nov 14 - 20 · Breakfast included</text>
+    <text x="536" y="380" font-size="13" font-weight="bold" fill="#f8fafc">₹11,200 <tspan font-size="10" font-weight="normal" fill="#94a3b8">/ night</tspan></text>
+  </g>
+</svg>

@@ -1,28 +1,57 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowRight,
+  ArrowUpRight,
   Award,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Code2,
+  Briefcase,
+  Check,
+  Code,
+  Copy,
   ExternalLink,
+  FileDown,
   GraduationCap,
-  Layers3,
+  Home as HomeIcon,
+  Layers,
   Mail,
   MapPin,
   Menu,
-  MessageCircle,
-  Moon,
+  Phone,
   Rocket,
   Send,
   Sparkles,
-  Sun,
   Terminal,
+  User as UserIcon,
   X,
 } from 'lucide-react';
-import { achievements, certifications, education, profile, projects, skillGroups } from './portfolioData';
+import {
+  achievements,
+  certifications,
+  education,
+  profile,
+  projects,
+  skillGroups,
+} from './portfolioData';
 import './styles.css';
+
+function GitHubIcon({ size = 18, ...props }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
+
+function LinkedInIcon({ size = 18, ...props }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
 
 const navigation = [
   { label: 'Home', href: '/' },
@@ -35,14 +64,14 @@ const navigation = [
 
 const pageInfo = {
   '/': ['Home', 'Abhay Golande — Full Stack Developer & IT Engineer'],
-  '/about': ['About', 'About Abhay Golande — Full Stack Developer & IT Engineer'],
+  '/about': ['About', 'About — Abhay Golande'],
   '/stack': ['Stack', 'Technology Stack — Abhay Golande'],
-  '/experience': ['Experience', 'Experience & Education — Abhay Golande'],
+  '/experience': ['Experience', 'Experience & Timeline — Abhay Golande'],
   '/projects': ['Projects', 'Selected Work & Projects — Abhay Golande'],
-  '/contact': ['Contact', 'Contact Abhay Golande'],
+  '/contact': ['Contact', 'Contact — Abhay Golande'],
 };
 
-// Smooth navigation helper that maintains multi-page URLs and history
+// Client-side router navigation
 function navigate(href) {
   if (href.startsWith('/')) {
     const url = new URL(href, window.location.origin);
@@ -52,7 +81,7 @@ function navigate(href) {
       if (url.hash) {
         setTimeout(() => {
           document.querySelector(url.hash)?.scrollIntoView({ behavior: 'smooth' });
-        }, 80);
+        }, 60);
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -65,13 +94,15 @@ function navigate(href) {
   window.location.href = href;
 }
 
-// Custom internal link component for instant transitions without page reload
-function Link({ href, children, className = '', ...props }) {
+// Router Link component
+function Link({ href, children, className = '', onClick, ...props }) {
   const handleClick = (e) => {
+    if (onClick) onClick(e);
     if (
       props.target === '_blank' ||
       href.startsWith('http') ||
       href.startsWith('mailto:') ||
+      href.startsWith('tel:') ||
       href.endsWith('.docx')
     ) {
       return;
@@ -79,6 +110,7 @@ function Link({ href, children, className = '', ...props }) {
     e.preventDefault();
     navigate(href);
   };
+
   return (
     <a href={href} onClick={handleClick} className={className} {...props}>
       {children}
@@ -86,8 +118,8 @@ function Link({ href, children, className = '', ...props }) {
   );
 }
 
-// Scroll-triggered entrance animation with intersection observer
-function Reveal({ children, className = '', delay = 0 }) {
+// Intersection Observer Reveal (strictly respects prefers-reduced-motion)
+function Reveal({ children, className = '' }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -107,7 +139,7 @@ function Reveal({ children, className = '', delay = 0 }) {
           observer.unobserve(node);
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
     );
 
     observer.observe(node);
@@ -115,171 +147,224 @@ function Reveal({ children, className = '', delay = 0 }) {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={`reveal ${visible ? 'is-visible' : ''} ${
-        delay ? `reveal-delay-${delay}` : ''
-      } ${className}`}
-    >
+    <div ref={ref} className={`fade-in-up ${visible ? 'is-visible' : ''} ${className}`}>
       {children}
     </div>
   );
 }
 
-// Brand Watermark for Cards & Sections
-function BrandWatermark() {
+// Real-time IST clock in Pune, India
+function PuneClock() {
+  const [timeStr, setTimeStr] = useState('');
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      const formatted = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      }).format(now);
+      setTimeStr(`${formatted} IST`);
+    };
+
+    updateTime();
+    const timer = setInterval(updateTime, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return <span>{timeStr || 'Pune, India'}</span>;
+}
+
+// VisionOS Floating Left Quick-Nav Dock
+function VisionQuickDock({ active }) {
   return (
-    <div className="card-watermark" aria-hidden="true">
-      <img className="logo-for-dark" src="/assets/logo-dark.png" alt="" loading="lazy" />
-      <img className="logo-for-light" src="/assets/logo-clean.png" alt="" loading="lazy" />
-    </div>
+    <nav className="vision-quick-dock" aria-label="Spatial Quick Dock">
+      <Link href="/" className={active === '/' ? 'active' : ''} aria-label="Home">
+        <HomeIcon size={19} />
+        <span className="dock-tooltip">Home</span>
+      </Link>
+      <Link href="/about" className={active === '/about' ? 'active' : ''} aria-label="About">
+        <UserIcon size={19} />
+        <span className="dock-tooltip">About</span>
+      </Link>
+      <Link href="/stack" className={active === '/stack' ? 'active' : ''} aria-label="Stack">
+        <Layers size={19} />
+        <span className="dock-tooltip">Stack</span>
+      </Link>
+      <Link href="/experience" className={active === '/experience' ? 'active' : ''} aria-label="Experience">
+        <Briefcase size={19} />
+        <span className="dock-tooltip">Experience</span>
+      </Link>
+      <Link href="/projects" className={active === '/projects' ? 'active' : ''} aria-label="Projects">
+        <Code size={19} />
+        <span className="dock-tooltip">Projects</span>
+      </Link>
+      <Link href="/contact" className={active === '/contact' ? 'active' : ''} aria-label="Contact">
+        <Mail size={19} />
+        <span className="dock-tooltip">Contact</span>
+      </Link>
+    </nav>
   );
 }
 
-// Theme Toggle Button (Dark <-> White)
-function ThemeToggle({ theme, onToggle }) {
-  const isLight = theme === 'light';
-  return (
-    <button
-      className="theme-toggle"
-      type="button"
-      onClick={onToggle}
-      aria-label={`Switch to ${isLight ? 'dark' : 'white'} mode`}
-      title={`Switch to ${isLight ? 'dark' : 'white'} mode`}
-    >
-      {isLight ? <Moon size={16} /> : <Sun size={16} />}
-      <span className="theme-toggle-text">{isLight ? 'Dark' : 'White'}</span>
-    </button>
-  );
-}
-
-// Site Header with brand logo & uniform navigation
-function Header({ active, theme, onToggleTheme }) {
+// Global VisionOS Glass Header
+function Header({ active }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <Link className="brand" href="/" aria-label="Abhay Golande Home">
-          <div className="brand-logo-mark">
-            <img className="logo-for-dark" src="/assets/logo-dark.png" alt="Abhay Golande Brand Mark" />
-            <img className="logo-for-light" src="/assets/logo-clean.png" alt="Abhay Golande Brand Mark" />
-          </div>
-          <div className="brand-text-wrap">
-            <span className="brand-name">Abhay Golande</span>
-            <span className="brand-tag">Full Stack · IT Engineering</span>
-          </div>
-        </Link>
-
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              className={`nav-link ${active === item.href ? 'active' : ''}`}
-              href={item.href}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          <Link className="header-cta" href="/contact">
-            Let’s connect <ArrowRight size={14} />
+    <div className="site-header-wrapper">
+      <header className="site-header">
+        <div className="header-inner">
+          <Link className="header-brand" href="/" aria-label="Abhay Golande Portfolio Home">
+            <span className="brand-dot" aria-hidden="true" />
+            <span className="brand-title">Abhay Golande</span>
+            <span className="brand-role">· Full Stack / IT Engineering</span>
           </Link>
-        </div>
 
-        <div className="mobile-header-actions">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          <button
-            className="menu-toggle"
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
+          <nav className="desktop-nav" aria-label="Main Navigation">
+            {navigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={active === item.href ? 'active' : ''}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-      {menuOpen && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              onClick={closeMenu}
-              className={`nav-link ${active === item.href ? 'active' : ''}`}
-              href={item.href}
+          <div className="header-right">
+            <div className="status-pill" title="Live Local Time in Pune, India">
+              <span className="pulse-indicator" />
+              <span>Pune, IN · <PuneClock /></span>
+            </div>
+
+            <Link className="btn-secondary" href="/contact">
+              Let’s talk <ArrowRight size={14} />
+            </Link>
+
+            <button
+              className="mobile-nav-toggle"
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close Navigation' : 'Open Navigation'}
+              aria-expanded={menuOpen}
             >
-              {item.label}
-            </Link>
-          ))}
-          <div className="mobile-nav-actions">
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            <Link className="header-cta" onClick={closeMenu} href="/contact">
-              Let’s connect <ArrowRight size={14} />
-            </Link>
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
-        </nav>
-      )}
-    </header>
+        </div>
+
+        {menuOpen && (
+          <div className="mobile-drawer" role="dialog" aria-modal="true">
+            <div className="mobile-drawer-header">
+              <Link className="header-brand" href="/" onClick={closeMenu}>
+                <span className="brand-dot" />
+                <span className="brand-title">Abhay Golande</span>
+              </Link>
+              <button
+                className="mobile-nav-toggle"
+                type="button"
+                onClick={closeMenu}
+                aria-label="Close Navigation"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="mobile-drawer-links">
+              {navigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={active === item.href ? 'active' : ''}
+                  onClick={closeMenu}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="status-pill" style={{ display: 'inline-flex', width: 'fit-content' }}>
+                <span className="pulse-indicator" />
+                <span>Pune, IN · <PuneClock /></span>
+              </div>
+              <Link className="btn-primary" href="/contact" onClick={closeMenu}>
+                Contact Me <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        )}
+      </header>
+    </div>
   );
 }
 
-// Site Footer with brand logo & uniform links
+// Global Dennis Snellenberg Footer
 function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-top">
-          <div>
-            <Link className="footer-brand" href="/" aria-label="Back to home">
-              <div className="brand-logo-mark">
-                <img className="logo-for-dark" src="/assets/logo-dark.png" alt="Abhay Golande" />
-                <img className="logo-for-light" src="/assets/logo-clean.png" alt="Abhay Golande" />
-              </div>
-              <div className="brand-text-wrap">
-                <span className="brand-name">Abhay Golande</span>
-                <span className="brand-tag">Full Stack · IT Engineering</span>
-              </div>
-            </Link>
-            <div className="footer-note">Building thoughtful software, one idea at a time.</div>
+          <div className="footer-statement">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <span className="brand-dot" />
+              <span style={{ fontSize: 18, fontWeight: 450, color: 'var(--color-secondary)' }}>
+                Abhay Golande
+              </span>
+            </div>
+            <p className="text-body-md text-muted">
+              IT Engineering student and Full Stack Developer focused on polished, responsive web
+              experiences, robust architecture, and modern full-stack development. Currently
+              interning at Landmark Techedge.
+            </p>
           </div>
-          <div className="footer-links">
+
+          <nav className="footer-nav" aria-label="Footer Navigation">
             {navigation.map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Abhay Golande · Pune, Maharashtra, India</span>
-          <div className="social-links">
+          <div>
+            © {new Date().getFullYear()} Abhay Golande · Pune, Maharashtra, India ·{' '}
+            <span style={{ color: '#9ca3af' }}>Local Time: <PuneClock /></span>
+          </div>
+
+          <div className="footer-socials">
             <a
-              className="social-link"
               href={profile.github}
-              aria-label="GitHub"
               target="_blank"
               rel="noreferrer"
+              aria-label="GitHub Profile"
             >
-              <Code2 size={16} />
+              GitHub
             </a>
             <a
-              className="social-link"
               href={profile.linkedin}
-              aria-label="LinkedIn"
               target="_blank"
               rel="noreferrer"
+              aria-label="LinkedIn Profile"
             >
-              <BriefcaseBusiness size={16} />
+              LinkedIn
             </a>
-            <a className="social-link" href={`mailto:${profile.email}`} aria-label="Email">
-              <Mail size={16} />
+            <a href={`mailto:${profile.email}`} aria-label="Send Email">
+              Email
+            </a>
+            <a
+              href="/Abhay_Golande_Resume_AI_Engineer.docx"
+              download
+              aria-label="Download Resume"
+            >
+              Résumé
             </a>
           </div>
         </div>
@@ -288,20 +373,38 @@ function Footer() {
   );
 }
 
-// Common Sub-Page Hero Banner with brand watermark
+// Reusable Editorial Page Hero
 function PageHero({ eyebrow, title, description }) {
   return (
-    <section className="page-hero">
+    <section className="section" style={{ paddingBottom: 'var(--space-md)' }}>
       <div className="container">
         <Reveal>
-          <div className="page-hero-card">
-            <BrandWatermark />
-            <span className="eyebrow">
-              <span className="eyebrow-dot" />
-              {eyebrow}
-            </span>
-            <h1>{title}</h1>
-            <p>{description}</p>
+          <div style={{ maxWidth: 840 }}>
+            {eyebrow && (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  color: 'var(--color-primary)',
+                  fontSize: 14,
+                  fontWeight: 450,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  marginBottom: 16,
+                }}
+              >
+                <span>//</span> {eyebrow}
+              </div>
+            )}
+            <h1 className="text-headline-lg" style={{ color: 'var(--color-secondary)', marginBottom: 20 }}>
+              {title}
+            </h1>
+            {description && (
+              <p className="text-body-lg text-muted" style={{ maxWidth: 680 }}>
+                {description}
+              </p>
+            )}
           </div>
         </Reveal>
       </div>
@@ -309,387 +412,395 @@ function PageHero({ eyebrow, title, description }) {
   );
 }
 
-// Landmark Techedge Featured Experience Highlight
-function LandmarkFeature({ timeline = false }) {
-  return (
-    <article className={`surface-card landmark-feature ${timeline ? 'timeline-card' : ''}`}>
-      <BrandWatermark />
-      <div className="landmark-topline">
-        <span className="landmark-company-mark">
-          <BriefcaseBusiness size={20} />
-        </span>
-        <span className="current-badge">
-          <span className="pulse-dot" />
-          Currently working here <b>Internship</b>
-        </span>
-      </div>
-
-      <div className="landmark-heading">
-        <div>
-          <span className="landmark-kicker">Featured experience · Landmark Techedge</span>
-          <h2>Web &amp; UI/UX Development</h2>
-          <p>
-            October 2026 – Present <span>·</span> Product design &amp; frontend engineering
-          </p>
-        </div>
-        <span className="landmark-orbit" aria-hidden="true">
-          <Sparkles size={22} />
-        </span>
-      </div>
-
-      <div className="landmark-projects">
-        <div className="landmark-project">
-          <span className="landmark-project-icon">
-            <Layers3 size={18} />
-          </span>
-          <div>
-            <b>Project 1 · TRIO HMS</b>
-            <p>Hospital management system</p>
-            {timeline && (
-              <ul>
-                <li>Designing UI/UX and developing web interfaces for hospital operations.</li>
-                <li>Refining responsive frontend components to maximize usability.</li>
-                <li>Contributing to selected backend development tasks with the engineering team.</li>
-              </ul>
-            )}
-            <Link href="/projects#trio-hms">
-              Explore project <ArrowRight size={13} />
-            </Link>
-          </div>
-        </div>
-
-        <div className="landmark-project">
-          <span className="landmark-project-icon cyan">
-            <Sparkles size={18} />
-          </span>
-          <div>
-            <b>Project 2 · JBT Trader</b>
-            <p>Industrial grease &amp; trading platform</p>
-            {timeline && (
-              <ul>
-                <li>Designing and engineering an animated, highly interactive customer portal.</li>
-                <li>Building smooth-scroll effects, interface animations, and custom transitions.</li>
-                <li>Elevating the brand experience through responsive digital visual storytelling.</li>
-              </ul>
-            )}
-            <Link href="/projects#jbt-trader">
-              Explore project <ArrowRight size={13} />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-// Project Artwork with Rich SVG Preview Image & Category Badge
-function ProjectArtwork({ project }) {
-  const hasImage = Boolean(project.image);
-
-  return (
-    <div className={`project-visual visual-${project.visual || 'default'}`} aria-hidden="true">
-      {hasImage && (
-        <div className="project-preview-wrap">
-          <img
-            src={project.image}
-            alt={project.title}
-            className="project-preview-img"
-            loading="lazy"
-          />
-          <div className="project-preview-glass" />
-        </div>
-      )}
-      <div className="project-visual-meta">
-        <span className="visual-sublabel">{project.type.toUpperCase()}</span>
-        <strong>{project.title}</strong>
-      </div>
-      <span className="visual-spark">
-        <ArrowDownRight size={22} />
-      </span>
-    </div>
-  );
-}
-
-// Project Card with Brand Watermark & Smooth Hover Transitions
-function ProjectCard({ project, index = 0 }) {
-  return (
-    <Reveal delay={(index % 3) + 1}>
-      <article
-        className={`surface-card project-card ${project.featured ? 'project-featured' : ''}`}
-        id={project.id}
-      >
-        <BrandWatermark />
-        <ProjectArtwork project={project} />
-        <span className="project-type">{project.type}</span>
-        <h2>{project.title}</h2>
-        <p>{project.description}</p>
-        <div className="project-tags">
-          {project.stack
-            .split(' · ')
-            .slice(0, 4)
-            .map((tag) => (
-              <span className="chip" key={tag}>
-                {tag}
-              </span>
-            ))}
-        </div>
-        <div className="project-stack">{project.stack}</div>
-        {project.href ? (
-          <a
-            className="text-link"
-            href={project.href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {project.linkLabel || 'View project'} <ExternalLink size={14} />
-          </a>
-        ) : (
-          <span className="text-link project-status">
-            {project.linkLabel || 'Project details'} <Sparkles size={14} />
-          </span>
-        )}
-      </article>
-    </Reveal>
-  );
-}
-
 // Global Call to Action Strip
 function CallToAction() {
   return (
     <Reveal>
-      <section className="cta-strip">
-        <BrandWatermark />
-        <div>
-          <h2>Have an interesting problem to solve?</h2>
-          <p>I’d love to hear what you’re building and discuss how I can contribute.</p>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div
+            className="editorial-card"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 24,
+              padding: 'clamp(32px, 5vw, 64px)',
+            }}
+          >
+            <div style={{ maxWidth: 580 }}>
+              <div
+                style={{
+                  color: 'var(--color-primary)',
+                  fontSize: 13,
+                  fontWeight: 450,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  marginBottom: 8,
+                }}
+              >
+                Let’s Collaborate
+              </div>
+              <h2 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginBottom: 12 }}>
+                Have an interesting problem to solve?
+              </h2>
+              <p className="text-body-md text-muted">
+                Open to entry-level software engineering roles, internships, and high-impact web
+                engineering collaborations.
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+              <Link className="btn-primary" href="/contact">
+                Start a conversation <ArrowRight size={15} />
+              </Link>
+              <a
+                className="btn-secondary"
+                href="/Abhay_Golande_Resume_AI_Engineer.docx"
+                download
+              >
+                Download Résumé <FileDown size={15} />
+              </a>
+            </div>
+          </div>
         </div>
-        <Link className="button button-primary" href="/contact">
-          Start a conversation <ArrowRight size={15} />
-        </Link>
       </section>
     </Reveal>
   );
 }
 
-// Home modules
-const modules = [
-  {
-    href: '/about',
-    title: 'A little about me',
-    text: 'The engineer behind the interfaces: my journey, design perspective, and goals.',
-    icon: Sparkles,
-  },
-  {
-    href: '/stack',
-    title: 'Tools I work with',
-    text: 'A practical toolkit spanning frontend, backend, product design, and interactive motion.',
-    icon: Layers3,
-    tags: ['React', 'Tailwind', 'Node.js', 'Figma'],
-  },
-  {
-    href: '/experience',
-    title: 'My journey so far',
-    text: 'Internship at Landmark Techedge, hackathons, and real-world milestones.',
-    icon: BriefcaseBusiness,
-  },
-  {
-    href: '/projects',
-    title: 'Selected projects',
-    text: 'A closer look at production web applications and interactive experiments.',
-    icon: Code2,
-  },
-  {
-    href: '/contact',
-    title: 'Let’s make something',
-    text: 'Open to entry-level software engineering roles, internships, and collaborations.',
-    icon: MessageCircle,
-  },
-];
-
-// 1. HOME ROUTE
+// ==========================================================================
+// 1. HOME VIEW (/)
+// ==========================================================================
 function Home() {
   return (
     <main>
-      {/* Hero Section with Directly Integrated Hero Image & Glow */}
-      <section className="hero">
+      {/* VisionOS Spatial Stage Hero Section */}
+      <section className="hero-section">
         <div className="container">
-          <div className="hero-panel">
-            <div className="hero-copy">
-              <span className="eyebrow">
-                <span className="eyebrow-dot" />
-                Full Stack Developer · IT Engineering
-              </span>
-              <h1>
-                Designing the <span className="gradient-text">web in motion.</span>
-              </h1>
-              <p>
-                I’m Abhay Golande, an IT Engineering student and Full Stack Developer currently
-                interning at Landmark Techedge. I build scalable full-stack applications, intuitive
-                interfaces, and memorable interactive web experiences.
-              </p>
-              <div className="hero-actions">
-                <Link className="button button-primary" href="/projects">
-                  View my work <ArrowRight size={16} />
-                </Link>
-                <Link className="button button-secondary" href="/contact">
-                  Hire me <Send size={15} />
-                </Link>
+          <div className="hero-glass-window">
+            <div className="window-controls-bar">
+              <div className="window-dots">
+                <span className="window-dot dot-red" />
+                <span className="window-dot dot-yellow" />
+                <span className="window-dot dot-green" />
               </div>
-              <div className="hero-footnote">
-                <span className="pulse-dot" />
-                Currently interning at Landmark Techedge
+              <div className="status-pill" style={{ padding: '4px 14px', fontSize: 12 }}>
+                <span>spatial://abhay-golande.dev</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="text-caption text-muted">visionOS Spatial UI</span>
               </div>
             </div>
 
-            {/* Direct Hero Image Showcase with Radial Mask & Cyan Aura */}
-            <div className="hero-visual-showcase">
-              <div className="hero-visual-frame">
-                <div className="hero-glow-aura" />
-                <img
-                  className="hero-image-direct"
-                  src="/assets/hero.png"
-                  alt="Abhay Golande Development Workspace"
-                  loading="eager"
-                />
-                <div className="hero-floating-badge hero-badge-top">
-                  <Sparkles size={14} /> Full Stack &amp; Web Motion
+            <div className="hero-grid">
+              <Reveal>
+                <div>
+                  <div className="hero-meta-kicker">
+                    <span className="brand-dot" />
+                    <span>Full Stack Developer · IT Engineering Student</span>
+                  </div>
+
+                  <h1 className="hero-title text-headline-xl">
+                    Designing the <span className="accent-word">web in motion.</span>
+                  </h1>
+
+                  <p className="hero-summary">
+                    I’m Abhay Golande, an IT Engineering student and Full Stack Developer currently
+                    interning at Landmark Techedge. I build scalable full-stack applications, intuitive
+                    interfaces, and memorable interactive web experiences.
+                  </p>
+
+                  <div className="hero-cta-group">
+                    <Link className="btn-primary" href="/projects">
+                      View Selected Work <ArrowRight size={15} />
+                    </Link>
+                    <Link className="btn-secondary" href="/contact">
+                      Get in touch <Send size={14} />
+                    </Link>
+                    <a
+                      className="btn-link"
+                      href="/Abhay_Golande_Resume_AI_Engineer.docx"
+                      download
+                      style={{ marginLeft: 8 }}
+                    >
+                      Download CV <ArrowDownRight size={14} />
+                    </a>
+                  </div>
+
+                  <div className="hero-location-bar">
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <MapPin size={14} style={{ color: 'var(--color-primary)' }} />
+                      Pune, Maharashtra, India
+                    </span>
+                    <span>·</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Briefcase size={14} style={{ color: 'var(--color-primary)' }} />
+                      Landmark Techedge Intern
+                    </span>
+                  </div>
                 </div>
-                <div className="hero-floating-badge hero-badge-bottom">
-                  <span className="pulse-dot" /> Landmark Techedge Intern
+              </Reveal>
+
+              {/* Architectural Portrait Frame */}
+              <Reveal>
+                <div className="hero-visual-col">
+                  <div className="hero-portrait-frame">
+                    <img
+                      className="hero-portrait-img"
+                      src="/assets/hero.png"
+                      alt="Abhay Golande Development Workspace"
+                      loading="eager"
+                    />
+                    <div className="hero-portrait-caption">
+                      <span>Abhay Golande</span>
+                      <span style={{ color: 'var(--color-primary)' }}>IIIT Pune · 2027</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Landmark Techedge Highlight */}
-      <div className="container featured-experience-wrap">
-        <Reveal>
-          <LandmarkFeature />
-        </Reveal>
-      </div>
-
-      {/* Metrics Highlights */}
-      <div className="container metrics" aria-label="Portfolio highlights">
-        {[
-          { value: '9.33', label: 'B.E. CGPA (SPPU)', badge: 'Academic Top Rank', icon: Award },
-          { value: '6+', label: 'Projects Built', badge: 'Full Stack & AI', icon: Code2 },
-          { value: '24 hr', label: 'SIH Hackathon Sprint', badge: 'National Finalist', icon: Rocket },
-          { value: '2027', label: 'Graduation Year', badge: 'IIIT Pune (SPPU)', icon: GraduationCap },
-        ].map((item, index) => {
-          const Icon = item.icon;
-          return (
-            <Reveal key={item.label} delay={(index % 4) + 1}>
-              <div className="metric-card">
-                <BrandWatermark />
-                <div className="metric-top">
-                  <span className="metric-icon-wrap">
-                    <Icon size={18} />
-                  </span>
-                  <span className="metric-badge">{item.badge}</span>
-                </div>
-                <span className="metric-value">{item.value}</span>
-                <span className="metric-label">{item.label}</span>
-              </div>
-            </Reveal>
-          );
-        })}
-      </div>
-
-      {/* Exploration Modules */}
-      <section className="section">
+      {/* Landmark Techedge Featured Experience Banner */}
+      <section className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
         <div className="container">
           <Reveal>
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">
-                  <span className="eyebrow-dot" />
-                  Explore the portfolio
-                </span>
-                <h2>Everything I bring to the table.</h2>
+            <div className="landmark-banner">
+              <div className="landmark-header-row">
+                <div>
+                  <span className="landmark-tag">
+                    <Briefcase size={14} /> Featured Commercial Experience
+                  </span>
+                  <h2 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginTop: 8 }}>
+                    Landmark Techedge · Web &amp; UI/UX Development
+                  </h2>
+                  <p className="text-body-sm text-muted" style={{ marginTop: 4 }}>
+                    October 2026 – Present · Product Design, Web UI &amp; Full Stack Architecture
+                  </p>
+                </div>
+                <div className="status-pill">
+                  <span className="pulse-indicator" />
+                  <span>Currently active internship</span>
+                </div>
               </div>
-              <p>
-                A quick tour through my background, technical toolkit, experience, and the work I’m
-                proud to share.
-              </p>
+
+              <div className="landmark-projects-grid">
+                <div className="landmark-item">
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <span className="text-label-sm" style={{ color: 'var(--color-primary)' }}>
+                        Track 01
+                      </span>
+                      <span className="text-caption text-muted">Healthcare</span>
+                    </div>
+                    <h4>TRIO HMS — Hospital Management System</h4>
+                    <p>
+                      Designing UI/UX and developing responsive web interfaces for hospital operations,
+                      patient data telemetry, and bed-tracking components with Landmark Techedge.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <a
+                      className="btn-link"
+                      href="https://trio-hns.vercel.app/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View Live Reference <ExternalLink size={13} />
+                    </a>
+                    <Link className="text-caption text-muted" href="/projects#trio-hms">
+                      Explore breakdown →
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="landmark-item">
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <span className="text-label-sm" style={{ color: 'var(--color-primary)' }}>
+                        Track 02
+                      </span>
+                      <span className="text-caption text-muted">Industrial Trading</span>
+                    </div>
+                    <h4>JBT Trader — Dynamic Trading Portal</h4>
+                    <p>
+                      Designing and engineering an animated customer experience with smooth scroll
+                      storytelling, dynamic viscosity calculators, and modern B2B interactions.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span className="text-caption text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <Sparkles size={12} color="var(--color-primary)" /> In Active Production
+                    </span>
+                    <Link className="text-caption text-muted" href="/projects#jbt-trader">
+                      Explore breakdown →
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
           </Reveal>
-          <div className="module-grid">
-            {modules.map(({ href, title, text, icon: Icon, tags }, index) => (
-              <Reveal key={href} delay={(index % 3) + 1}>
-                <article className="module-card">
-                  <BrandWatermark />
-                  <div className="module-top">
-                    <span className="module-icon">
-                      <Icon size={21} />
-                    </span>
-                    <span className="module-number">0{index + 1} / 05</span>
+        </div>
+      </section>
+
+      {/* Metrics Row */}
+      <section className="section" style={{ paddingTop: 'var(--space-sm)', paddingBottom: 'var(--space-md)' }}>
+        <div className="container">
+          <div className="metrics-grid">
+            {[
+              { number: '9.33', label: 'B.E. CGPA (SPPU)', sub: 'Academic Top Rank' },
+              { number: '7+', label: 'Projects Shipped', sub: 'Full Stack & AI' },
+              { number: '24 hr', label: 'SIH Hackathon Sprint', sub: 'National Finalist' },
+              { number: '2027', label: 'Expected Graduation', sub: 'IIIT Pune (SPPU)' },
+            ].map((metric, i) => (
+              <Reveal key={metric.label}>
+                <div className="metric-box">
+                  <div className="metric-number">{metric.number}</div>
+                  <div style={{ fontWeight: 450, color: 'var(--color-secondary)', fontSize: 15, marginBottom: 4 }}>
+                    {metric.label}
                   </div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  {tags && (
-                    <div className="module-tags">
-                      {tags.map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                  <Link className="text-link" href={href}>
-                    See in detail <ArrowRight size={15} />
-                  </Link>
-                </article>
+                  <div className="metric-label">{metric.sub}</div>
+                </div>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Projects Highlight */}
-      <section className="section home-project-section">
+      {/* Featured Projects Dennis Snellenberg Editorial Row List */}
+      <section className="section">
         <div className="container">
           <Reveal>
-            <div className="section-heading">
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 36 }}>
               <div>
-                <span className="eyebrow">
-                  <span className="eyebrow-dot" />
-                  On the workbench
+                <span style={{ color: 'var(--color-primary)', fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  // Selected Work
                 </span>
-                <h2>Currently shaping these experiences.</h2>
+                <h2 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginTop: 8 }}>
+                  Recent Work &amp; Case Studies
+                </h2>
               </div>
-              <p>
-                Two active product tracks with distinct audiences, challenges, and interaction
-                patterns.
-              </p>
+              <Link className="btn-secondary" href="/projects">
+                All Projects ({projects.length}) <ArrowRight size={14} />
+              </Link>
             </div>
           </Reveal>
-          <div className="project-grid">
-            {projects
-              .filter((project) => project.featured)
-              .slice(0, 2)
-              .map((project, index) => (
-                <ProjectCard project={project} index={index} key={project.title} />
-              ))}
+
+          <div className="projects-editorial-list">
+            {projects.slice(0, 5).map((project) => (
+              <Reveal key={project.id}>
+                <Link
+                  className="project-row"
+                  href={project.href || `/projects#${project.id}`}
+                  target={project.href ? '_blank' : '_self'}
+                  rel={project.href ? 'noreferrer' : undefined}
+                >
+                  <div className="project-row-title">{project.title}</div>
+                  <div className="project-row-category">{project.category} · {project.type}</div>
+                  <div className="project-row-stack">{project.stack}</div>
+                  <div className="project-row-arrow">
+                    <ArrowUpRight size={22} />
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
           </div>
-          <Link className="text-link all-projects-link" href="/projects">
-            Browse all projects <ArrowRight size={15} />
-          </Link>
+
+          <div style={{ marginTop: 28, textAlign: 'center' }}>
+            <Link className="btn-link" href="/projects">
+              Explore all 7 projects with technical breakdowns <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      <div className="container">
-        <CallToAction />
-      </div>
+      {/* Brief Narrative Teaser */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <Reveal>
+            <div className="about-split">
+              <div>
+                <span style={{ color: 'var(--color-primary)', fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  // Engineering Perspective
+                </span>
+                <h2 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginTop: 12, marginBottom: 20 }}>
+                  Connecting solid software fundamentals with thoughtful interaction design.
+                </h2>
+                <div className="about-story-text">
+                  <p>
+                    I study Information Technology at the International Institute of Information
+                    Technology, Pune (SPPU), holding a 9.33 CGPA. My focus spans from clean React
+                    architectures and fluid motion to resilient RESTful APIs, Node.js backend systems,
+                    and machine learning pipelines.
+                  </p>
+                  <p>
+                    Whether engineering telemetry dashboards for TRIO HMS or crafting dynamic scroll
+                    narratives for JBT Trader, I prioritize readable code, predictable state, and
+                    purposeful user feedback.
+                  </p>
+                </div>
+                <div style={{ marginTop: 28 }}>
+                  <Link className="btn-secondary" href="/about">
+                    Read more about my background <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="about-highlight-box">
+                <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                  Core Competencies
+                </h3>
+                <div className="stack-chips-wrap">
+                  {['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Python', 'Java', 'GSAP', 'RESTful APIs', 'JWT Auth', 'Docker', 'AWS'].map((tag) => (
+                    <span className="editorial-chip" key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <hr className="editorial-divider" />
+
+                <div>
+                  <h4 className="text-body-sm" style={{ color: 'var(--color-secondary)', marginBottom: 8 }}>
+                    Current Education
+                  </h4>
+                  <div className="education-degree">B.E. Information Technology</div>
+                  <div className="education-school">IIIT Pune (SPPU) · CGPA 9.33 / 10</div>
+                  <div className="education-meta">Expected Graduation: May 2027</div>
+                </div>
+
+                <div>
+                  <a
+                    className="btn-primary"
+                    href="/Abhay_Golande_Resume_AI_Engineer.docx"
+                    download
+                    style={{ width: '100%', justifyContent: 'center' }}
+                  >
+                    Download Official Résumé <FileDown size={15} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <CallToAction />
     </main>
   );
 }
 
-// 2. ABOUT ROUTE
+// ==========================================================================
+// 2. ABOUT VIEW (/about)
+// ==========================================================================
 function About() {
   return (
     <main>
       <PageHero
-        eyebrow="About me"
+        eyebrow="About Me"
         title={
           <>
             Curious by nature.
@@ -697,430 +808,577 @@ function About() {
             Engineer by choice.
           </>
         }
-        description="I’m an Information Technology student who connects solid engineering fundamentals with human-centered interaction design."
+        description="I connect solid engineering fundamentals with human-centered interaction design, building scalable web systems from the data layer up."
       />
 
-      <section className="content-section">
-        <div className="container content-grid">
-          <Reveal>
-            <article className="surface-card prose-card">
-              <BrandWatermark />
-              <span className="eyebrow">
-                <span className="eyebrow-dot" />
-                My story
-              </span>
-              <h2 style={{ marginTop: 14 }}>Building with purpose</h2>
-              <p>{profile.summary}</p>
-              <p>
-                I’m currently pursuing my B.E. in Information Technology at the International
-                Institute of Information Technology, Pune (SPPU). Across classwork, independent
-                builds, and hackathons, I love turning complex logic into clear, usable software.
-              </p>
-              <p>
-                I value curiosity, steady iteration, and writing clean, understandable code. I’m
-                now looking for an entry-level Software Engineer or Full Stack Developer role where
-                I can build scalable, high-impact digital products with a talented team.
-              </p>
-            </article>
-          </Reveal>
-
-          <Reveal delay={1}>
-            <article className="surface-card prose-card">
-              <BrandWatermark />
-              <span className="eyebrow">
-                <span className="eyebrow-dot" />
-                At a glance
-              </span>
-              <div className="about-highlights">
-                <div className="highlight">
-                  <strong>9.33 / 10</strong>
-                  <span>Current Academic CGPA</span>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="about-split">
+            <Reveal>
+              <div>
+                <h2 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginBottom: 20 }}>
+                  Building with purpose.
+                </h2>
+                <div className="about-story-text">
+                  <p>{profile.summary}</p>
+                  <p>
+                    I am currently in my Bachelor of Engineering in Information Technology at the
+                    International Institute of Information Technology, Pune (SPPU), maintaining an
+                    academic CGPA of 9.33/10. My journey began with an innate curiosity about how
+                    browsers render complex interfaces and how servers process concurrent requests.
+                  </p>
+                  <p>
+                    At Landmark Techedge, I work directly on product tracks like TRIO HMS (Hospital
+                    Management System) and JBT Trader (Industrial grease trading platform). This
+                    experience has reinforced my appreciation for performance budgets, accessible
+                    typography, responsive design tokens, and modular codebase structure.
+                  </p>
+                  <p>
+                    I value curiosity, steady iteration, and writing clean, understandable code. I am
+                    currently seeking an entry-level Software Engineer or Full Stack Developer role
+                    where I can build scalable, high-impact digital products with an ambitious team.
+                  </p>
                 </div>
-                <div className="highlight">
-                  <strong>Full Stack</strong>
-                  <span>From UI to APIs &amp; Data</span>
-                </div>
-                <div className="highlight">
-                  <strong>AI Curious</strong>
-                  <span>ML, Deep Learning &amp; LLMs</span>
-                </div>
-                <div className="highlight">
-                  <strong>Pune, India</strong>
-                  <span>Open to Relocation &amp; Remote</span>
-                </div>
-              </div>
-              <div style={{ marginTop: 26 }}>
-                <a
-                  className="button button-primary"
-                  href="/Abhay_Golande_Resume_AI_Engineer.docx"
-                  download
-                >
-                  Download résumé <ArrowDownRight size={16} />
-                </a>
-              </div>
-            </article>
-          </Reveal>
 
-          <Reveal>
-            <article className="surface-card pad-card">
-              <BrandWatermark />
-              <h2>What I care about</h2>
-              <div className="chip-list" style={{ marginTop: 16 }}>
-                <span className="chip">Thoughtful user experiences</span>
-                <span className="chip">Clear communication</span>
-                <span className="chip">Component architecture</span>
-                <span className="chip">Continuous learning</span>
-                <span className="chip">High-end micro-interactions</span>
-              </div>
-            </article>
-          </Reveal>
-
-          <Reveal delay={1}>
-            <article className="surface-card pad-card">
-              <BrandWatermark />
-              <h2>Currently exploring</h2>
-              <p>
-                Scroll-driven storytelling, fluid motion physics with GSAP, and design systems that
-                scale seamlessly.
-              </p>
-              <div className="chip-list" style={{ marginTop: 16 }}>
-                <span className="chip">GSAP 3</span>
-                <span className="chip">Design systems</span>
-                <span className="chip">Awwwards interaction design</span>
-              </div>
-            </article>
-          </Reveal>
-
-          <Reveal>
-            <article className="surface-card pad-card">
-              <BrandWatermark />
-              <h2>Education</h2>
-              <div className="education-list" style={{ marginTop: 16 }}>
-                {education.map((item) => (
-                  <div className="education-item" key={item.degree}>
-                    <strong>{item.degree}</strong>
-                    <span>{item.school}</span>
-                    <span>{item.detail}</span>
+                <div style={{ marginTop: 36 }}>
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)', marginBottom: 16 }}>
+                    What I care about:
+                  </h3>
+                  <div className="stack-chips-wrap">
+                    <span className="editorial-chip">Thoughtful user experiences</span>
+                    <span className="editorial-chip">Clear communication &amp; documentation</span>
+                    <span className="editorial-chip">Component architecture</span>
+                    <span className="editorial-chip">Continuous learning &amp; DSA</span>
+                    <span className="editorial-chip">High-end micro-interactions</span>
                   </div>
-                ))}
+                </div>
               </div>
-            </article>
-          </Reveal>
+            </Reveal>
 
-          <Reveal delay={1}>
-            <article className="surface-card pad-card">
-              <BrandWatermark />
-              <h2>Certifications &amp; learning</h2>
-              <ul style={{ margin: '16px 0 0', paddingLeft: 18 }}>
-                {certifications.map((item) => (
-                  <li key={item} style={{ margin: '8px 0', color: 'var(--slate-300)' }}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          </Reveal>
+            <div>
+              <Reveal>
+                <div className="about-highlight-box">
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                    At a Glance
+                  </h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                    <div>
+                      <div className="text-caption text-muted">ACADEMIC CGPA</div>
+                      <div style={{ fontSize: 24, fontWeight: 450, color: 'var(--color-secondary)' }}>
+                        9.33 / 10
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-caption text-muted">LOCATION</div>
+                      <div style={{ fontSize: 15, fontWeight: 450, color: 'var(--color-secondary)' }}>
+                        Pune, India
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-caption text-muted">GRADUATION</div>
+                      <div style={{ fontSize: 15, fontWeight: 450, color: 'var(--color-secondary)' }}>
+                        May 2027
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-caption text-muted">AVAILABILITY</div>
+                      <div style={{ fontSize: 15, fontWeight: 450, color: '#10b981' }}>
+                        Open to Roles
+                      </div>
+                    </div>
+                  </div>
+
+                  <a
+                    className="btn-primary"
+                    href="/Abhay_Golande_Resume_AI_Engineer.docx"
+                    download
+                    style={{ justifyContent: 'center' }}
+                  >
+                    Download Résumé <FileDown size={15} />
+                  </a>
+
+                  <hr className="editorial-divider" />
+
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                    Education
+                  </h3>
+                  <div>
+                    {education.map((item) => (
+                      <div className="education-item" key={item.degree}>
+                        <div className="education-degree">{item.degree}</div>
+                        <div className="education-school">{item.school}</div>
+                        <div className="education-meta">{item.detail}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <hr className="editorial-divider" />
+
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                    Certifications &amp; Learning
+                  </h3>
+                  <ul style={{ paddingLeft: 18, color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {certifications.map((cert) => (
+                      <li key={cert} className="text-body-sm">
+                        {cert}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <hr className="editorial-divider" />
+
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                    Key Achievements
+                  </h3>
+                  <ul style={{ paddingLeft: 18, color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {achievements.map((ach) => (
+                      <li key={ach} className="text-body-sm">
+                        {ach}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="container">
-        <CallToAction />
-      </div>
+      <CallToAction />
     </main>
   );
 }
 
-// 3. STACK ROUTE
+// ==========================================================================
+// 3. STACK VIEW (/stack)
+// ==========================================================================
 function Stack() {
-  const icons = [Code2, Layers3, BriefcaseBusiness, Sparkles, Rocket, GraduationCap, Terminal];
+  const icons = [Code, Layers, Briefcase, Sparkles, Rocket, Terminal, GraduationCap];
 
   return (
     <main>
       <PageHero
-        eyebrow="Technology stack"
+        eyebrow="Technology Stack"
         title="The right tools for the right problem."
-        description="A practical, growing toolkit across modern web engineering, backend data systems, and machine learning."
+        description="A practical, battle-tested toolkit across frontend architectures, backend APIs, distributed data systems, and machine learning."
       />
 
-      <section className="content-section">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="skill-grid">
+          <div className="stack-groups-grid">
             {skillGroups.map((group, index) => {
               const Icon = icons[index % icons.length];
               return (
-                <Reveal key={group.label} delay={(index % 3) + 1}>
-                  <article className="surface-card skill-card">
-                    <BrandWatermark />
+                <Reveal key={group.label}>
+                  <div className="stack-card">
                     <h3>
-                      <Icon size={20} />
+                      <Icon size={18} style={{ color: 'var(--color-primary)' }} />
                       {group.label}
                     </h3>
-                    <div className="chip-list">
+                    <div className="stack-chips-wrap">
                       {group.items.map((skill) => (
-                        <span className="chip" key={skill}>
+                        <span className="editorial-chip" key={skill}>
                           {skill}
                         </span>
                       ))}
                     </div>
-                  </article>
+                  </div>
                 </Reveal>
               );
             })}
           </div>
 
           <Reveal>
-            <section className="surface-card pad-card" style={{ marginTop: 24 }}>
-              <BrandWatermark />
-              <h2>How I approach a new tool</h2>
-              <p style={{ marginTop: 12 }}>
-                I start with fundamental principles, construct a minimal reproducible example, and
-                then integrate it into a real-world scenario under genuine constraints. My core
-                strengths are React, JavaScript, modern CSS/motion, Python, and scalable full-stack
-                workflows.
+            <div className="editorial-card" style={{ marginTop: 32, padding: 32 }}>
+              <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)', marginBottom: 12 }}>
+                How I approach a new tool
+              </h3>
+              <p className="text-body-md text-muted" style={{ maxWidth: 840 }}>
+                I evaluate technologies based on first principles: data predictability, DX,
+                browser performance, and maintainability. When learning new frameworks or libraries,
+                I build minimal reproducible examples before integrating them into production-ready
+                code under real operational constraints.
               </p>
-            </section>
+            </div>
           </Reveal>
         </div>
       </section>
 
-      <div className="container">
-        <CallToAction />
-      </div>
+      <CallToAction />
     </main>
   );
 }
 
-// 4. EXPERIENCE ROUTE
+// ==========================================================================
+// 4. EXPERIENCE VIEW (/experience)
+// ==========================================================================
 function Experience() {
   return (
     <main>
       <PageHero
-        eyebrow="Experience & learning"
+        eyebrow="Experience &amp; Timeline"
         title="Engineering live products at Landmark Techedge."
         description="My current internship brings together product thinking, responsive frontend architecture, and interactive web motion across hospital management and industrial platforms."
       />
 
-      <section className="content-section">
-        <div className="container content-grid">
-          <div>
-            <Reveal>
-              <span className="eyebrow" style={{ marginBottom: 20 }}>
-                <span className="eyebrow-dot" />
-                Experience timeline
-              </span>
-            </Reveal>
-            <div className="timeline-wrap timeline">
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="about-split">
+            <div>
+              {/* Landmark Techedge Detailed Breakdown */}
               <Reveal>
-                <LandmarkFeature timeline />
-              </Reveal>
-
-              <Reveal>
-                <article className="surface-card timeline-card">
-                  <BrandWatermark />
-                  <div className="timeline-head">
+                <div className="editorial-card" style={{ marginBottom: 28, padding: 32 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
                     <div>
-                      <h3>Smart India Hackathon</h3>
-                      <span className="timeline-company">
-                        Team Project · Internship Application Platform
+                      <span className="landmark-tag">
+                        <Briefcase size={14} /> Active Internship
                       </span>
+                      <h3 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginTop: 6 }}>
+                        Landmark Techedge
+                      </h3>
+                      <div className="text-body-sm text-muted">
+                        Web &amp; UI/UX Development Intern · October 2026 – Present · Pune, India
+                      </div>
                     </div>
-                    <span className="date-pill">24-hour sprint</span>
+                    <div className="status-pill">
+                      <span className="pulse-indicator" />
+                      <span>Current Position</span>
+                    </div>
                   </div>
-                  <ul>
-                    <li>
-                      Collaborated on a MERN-based internship platform with AI-assisted resume
-                      analysis and job matching.
-                    </li>
-                    <li>
-                      Engineered JWT authentication and backend pipelines, testing against 100+
-                      simulated user profiles.
-                    </li>
-                    <li>
-                      Successfully presented and shipped a working prototype within the 24-hour sprint.
-                    </li>
-                  </ul>
-                </article>
+
+                  <p className="text-body-md text-muted" style={{ marginBottom: 20 }}>
+                    Working directly on enterprise web platforms, bridging design systems with
+                    modular frontend components and contributing to selected backend endpoints.
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                    <div style={{ border: '1px solid var(--color-neutral)', borderRadius: 'var(--rounded-sm)', padding: 18, backgroundColor: '#18191c' }}>
+                      <div style={{ fontWeight: 450, color: 'var(--color-secondary)', marginBottom: 4 }}>
+                        1. TRIO HMS — Hospital Management System
+                      </div>
+                      <p className="text-body-sm text-muted" style={{ marginBottom: 12 }}>
+                        A comprehensive hospital management portal designed to streamline workflows
+                        between administration, doctors, and bed telemetry.
+                      </p>
+                      <ul style={{ paddingLeft: 18, color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
+                        <li>Designing UI/UX and developing responsive web interfaces for hospital operations.</li>
+                        <li>Refining frontend telemetry components for usability, bed tracking, and patient records.</li>
+                        <li>Contributing to selected backend development tasks with the engineering team.</li>
+                      </ul>
+                      <div style={{ marginTop: 12 }}>
+                        <a
+                          className="btn-link"
+                          href="https://trio-hns.vercel.app/"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          View Live Product Reference <ExternalLink size={13} />
+                        </a>
+                      </div>
+                    </div>
+
+                    <div style={{ border: '1px solid var(--color-neutral)', borderRadius: 'var(--rounded-sm)', padding: 18, backgroundColor: '#18191c' }}>
+                      <div style={{ fontWeight: 450, color: 'var(--color-secondary)', marginBottom: 4 }}>
+                        2. JBT Trader — Industrial Grease &amp; Trading Platform
+                      </div>
+                      <p className="text-body-sm text-muted" style={{ marginBottom: 12 }}>
+                        An animated digital experience for an industrial lubricant manufacturer and trader,
+                        focusing on brand differentiation and interactive customer utilities.
+                      </p>
+                      <ul style={{ paddingLeft: 18, color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
+                        <li>Designing and developing a fully animated, highly interactive customer portal.</li>
+                        <li>Implementing smooth scroll effects, interface animations, and custom transitions.</li>
+                        <li>Building dynamic viscosity calculators and digital brand assets.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
               </Reveal>
 
-              <Reveal delay={1}>
-                <article className="surface-card timeline-card">
-                  <BrandWatermark />
-                  <div className="timeline-head">
+              {/* Smart India Hackathon Milestone */}
+              <Reveal>
+                <div className="editorial-card" style={{ marginBottom: 28, padding: 32 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
                     <div>
-                      <h3>Independent Engineering Projects</h3>
-                      <span className="timeline-company">Full-Stack · AI · Frontend</span>
+                      <span style={{ color: 'var(--color-primary)', fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        Competitive Sprint
+                      </span>
+                      <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)', marginTop: 4 }}>
+                        Smart India Hackathon (SIH) — National Finalist
+                      </h3>
                     </div>
-                    <span className="date-pill">Ongoing</span>
+                    <span className="editorial-chip">24-Hour Prototype Sprint</span>
                   </div>
-                  <ul>
-                    <li>
-                      Engineered a full-stack accommodation portal with MVC architecture, session auth,
-                      and RESTful APIs.
-                    </li>
-                    <li>
-                      Researched and trained convolutional neural network models for medical image
-                      classification.
-                    </li>
+
+                  <p className="text-body-sm text-muted" style={{ marginBottom: 14 }}>
+                    Built and shipped a working prototype of a MERN-based internship discovery and recruitment
+                    platform featuring AI-driven resume scoring and ATS matching.
+                  </p>
+
+                  <ul style={{ paddingLeft: 18, color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
+                    <li>Engineered secure JWT authentication, role-based authorization, and candidate tracking workflows.</li>
+                    <li>Tested matching algorithms against 100+ simulated profiles with instant ATS scoring.</li>
+                    <li>Delivered and pitched the working product within a 24-hour sprint.</li>
                   </ul>
-                </article>
+                </div>
               </Reveal>
 
-              <Reveal delay={2}>
-                <article className="surface-card timeline-card">
-                  <BrandWatermark />
-                  <div className="timeline-head">
-                    <div>
-                      <h3>Continuous DSA Practice</h3>
-                      <span className="timeline-company">Problem Solving · Fundamentals</span>
-                    </div>
-                    <span className="date-pill">Active</span>
+              {/* Independent Engineering & DSA */}
+              <Reveal>
+                <div className="editorial-card" style={{ padding: 32 }}>
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)', marginBottom: 12 }}>
+                    Continuous DSA &amp; Open Source Work
+                  </h3>
+                  <p className="text-body-sm text-muted" style={{ marginBottom: 14 }}>
+                    Actively practicing Data Structures and Algorithms on LeetCode and GeeksforGeeks,
+                    reinforcing foundational concepts in memory management, tree traversals, dynamic
+                    programming, and graph theory.
+                  </p>
+                  <div className="stack-chips-wrap">
+                    <span className="editorial-chip">LeetCode</span>
+                    <span className="editorial-chip">GeeksforGeeks</span>
+                    <span className="editorial-chip">OOP</span>
+                    <span className="editorial-chip">Operating Systems</span>
+                    <span className="editorial-chip">Computer Networks</span>
                   </div>
-                  <ul>
-                    <li>
-                      Sharpening data structures and algorithms through regular practice on LeetCode
-                      and GeeksforGeeks.
-                    </li>
-                    <li>
-                      Solidifying fundamentals in OOP, operating systems, and computer networks.
-                    </li>
-                  </ul>
-                </article>
+                </div>
               </Reveal>
             </div>
-          </div>
 
-          <div>
-            <Reveal>
-              <article className="surface-card pad-card">
-                <BrandWatermark />
-                <h2>
-                  <GraduationCap
-                    size={20}
-                    style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--cyan-primary)' }}
-                  />
-                  Education
-                </h2>
-                <div className="education-list" style={{ marginTop: 16 }}>
-                  {education.map((item) => (
-                    <div className="education-item" key={item.degree}>
-                      <strong>{item.degree}</strong>
-                      <span>{item.school}</span>
-                      <span>{item.detail}</span>
+            {/* Sidebar: Education & Highlights */}
+            <div>
+              <Reveal>
+                <div className="about-highlight-box">
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                    Academic Qualifications
+                  </h3>
+                  <div>
+                    {education.map((item) => (
+                      <div className="education-item" key={item.degree}>
+                        <div className="education-degree">{item.degree}</div>
+                        <div className="education-school">{item.school}</div>
+                        <div className="education-meta">{item.detail}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <hr className="editorial-divider" />
+
+                  <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)' }}>
+                    Recognitions
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                      <Award size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: 2 }} />
+                      <div className="text-body-sm">
+                        <strong style={{ color: 'var(--color-secondary)' }}>Academic Top Rank (9.33 CGPA)</strong>
+                        <div className="text-muted">International Institute of Information Technology, Pune (SPPU)</div>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </article>
-            </Reveal>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                      <Rocket size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: 2 }} />
+                      <div className="text-body-sm">
+                        <strong style={{ color: 'var(--color-secondary)' }}>SIH Hackathon Sprint Prototype</strong>
+                        <div className="text-muted">Built full MERN prototype in 24 hours</div>
+                      </div>
+                    </div>
+                  </div>
 
-            <Reveal delay={1}>
-              <article className="surface-card pad-card" style={{ marginTop: 20 }}>
-                <BrandWatermark />
-                <h2>
-                  <Award
-                    size={20}
-                    style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--cyan-primary)' }}
-                  />
-                  Highlights
-                </h2>
-                <ul style={{ margin: '16px 0 0', paddingLeft: 18 }}>
-                  {achievements.map((item) => (
-                    <li key={item} style={{ margin: '8px 0', color: 'var(--slate-300)' }}>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </Reveal>
+                  <hr className="editorial-divider" />
+
+                  <a
+                    className="btn-primary"
+                    href="/Abhay_Golande_Resume_AI_Engineer.docx"
+                    download
+                    style={{ justifyContent: 'center' }}
+                  >
+                    Download Complete Résumé <FileDown size={15} />
+                  </a>
+                </div>
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container">
-        <CallToAction />
-      </div>
+      <CallToAction />
     </main>
   );
 }
 
-// 5. PROJECTS ROUTE
+// ==========================================================================
+// 5. PROJECTS VIEW (/projects)
+// ==========================================================================
 function Projects() {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [filter, setFilter] = useState('All');
   const categories = ['All', 'Full Stack', 'Frontend', 'AI & ML'];
 
   const filteredProjects =
-    activeFilter === 'All'
+    filter === 'All'
       ? projects
-      : projects.filter((p) => p.category === activeFilter);
+      : projects.filter((p) => p.category === filter);
 
   return (
     <main>
       <PageHero
-        eyebrow="Selected work"
+        eyebrow="Selected Work"
         title="Digital products with interaction at the center."
-        description="Featured commercial builds at Landmark Techedge alongside independent full-stack, AI, and frontend projects."
+        description="Featured commercial builds at Landmark Techedge alongside independent full-stack web applications, AI/ML pipelines, and frontend experiments."
       />
 
-      <section className="content-section">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          {/* Interactive Category Filter Pills */}
-          <div className="project-filter-bar" role="tablist" aria-label="Project categories">
+          {/* Category Filter Pills */}
+          <div className="filter-bar" role="tablist" aria-label="Project category filter">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                className={`filter-pill ${activeFilter === cat ? 'active' : ''}`}
-                onClick={() => setActiveFilter(cat)}
+                className={`editorial-chip ${filter === cat ? 'active' : ''}`}
+                onClick={() => setFilter(cat)}
               >
                 {cat}{' '}
-                <span className="filter-count">
-                  {cat === 'All' ? projects.length : projects.filter((p) => p.category === cat).length}
+                <span style={{ opacity: 0.6, fontSize: 12 }}>
+                  ({cat === 'All' ? projects.length : projects.filter((p) => p.category === cat).length})
                 </span>
               </button>
             ))}
           </div>
 
-          <div className="project-grid">
-            {filteredProjects.map((project, index) => (
-              <ProjectCard project={project} index={index} key={project.title} />
+          {/* Project Cards Grid */}
+          <div className="projects-cards-grid">
+            {filteredProjects.map((project) => (
+              <Reveal key={project.id}>
+                <article className="editorial-card" id={project.id} style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div className="project-card-visual">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                    />
+                  </div>
+
+                  <div style={{ padding: '20px 4px 4px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <span className="text-caption" style={{ color: 'var(--color-primary)' }}>
+                        {project.type}
+                      </span>
+                      {project.featured && (
+                        <span className="status-pill" style={{ padding: '2px 8px', fontSize: 11 }}>
+                          Featured
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-headline-md" style={{ color: 'var(--color-secondary)', fontSize: 22, lineHeight: 1.3, marginBottom: 10 }}>
+                      {project.title}
+                    </h3>
+
+                    <p className="text-body-sm text-muted" style={{ marginBottom: 16, flex: 1 }}>
+                      {project.description}
+                    </p>
+
+                    <div style={{ borderTop: '1px solid var(--color-neutral)', paddingTop: 14, marginTop: 'auto' }}>
+                      <div className="text-caption text-muted" style={{ marginBottom: 10 }}>
+                        {project.stack}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        {project.href ? (
+                          <a
+                            className="btn-primary"
+                            href={project.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ height: 36, padding: '6px 14px', fontSize: 14 }}
+                          >
+                            {project.linkLabel || 'Live Demo'} <ArrowUpRight size={14} />
+                          </a>
+                        ) : (
+                          <span className="text-caption text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <Sparkles size={13} color="var(--color-primary)" /> {project.linkLabel || 'In Progress'}
+                          </span>
+                        )}
+
+                        <span className="text-caption" style={{ color: '#6b7280' }}>
+                          {project.category}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
 
-          <div className="github-callout">
-            <Code2 size={20} />
-            <span>More experiments, code samples, and open-source explorations</span>
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              Visit GitHub profile <ExternalLink size={14} />
-            </a>
-          </div>
+          {/* GitHub Callout */}
+          <Reveal>
+            <div
+              className="editorial-card"
+              style={{
+                marginTop: 40,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 16,
+                padding: '24px 32px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <GitHubIcon size={24} style={{ color: 'var(--color-secondary)' }} />
+                <div>
+                  <div style={{ fontWeight: 450, color: 'var(--color-secondary)' }}>
+                    Explore open-source repositories &amp; experiments
+                  </div>
+                  <div className="text-body-sm text-muted">
+                    Source code for personal full-stack platforms, utilities, and algorithmic exercises.
+                  </div>
+                </div>
+              </div>
+
+              <a
+                className="btn-secondary"
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Visit GitHub <ExternalLink size={14} />
+              </a>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <div className="container">
-        <CallToAction />
-      </div>
+      <CallToAction />
     </main>
   );
 }
 
-// 6. CONTACT ROUTE
+// ==========================================================================
+// 6. CONTACT VIEW (/contact)
+// ==========================================================================
 function Contact() {
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const copyEmail = () => {
+  const handleCopyEmail = () => {
     try {
       navigator.clipboard.writeText(profile.email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2200);
-    } catch {}
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    } catch {
+      // clipboard fallback
+    }
   };
 
-  const submitForm = (event) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(`Portfolio enquiry from ${form.get('name')}`);
-    const body = encodeURIComponent(
-      `Hi Abhay,\n\n${form.get('message')}\n\nFrom: ${form.get('name')} (${form.get('email')})`
-    );
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const name = form.get('name') || '';
+    const email = form.get('email') || '';
+    const message = form.get('message') || '';
+    const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
+    const body = encodeURIComponent(`Hi Abhay,\n\n${message}\n\nFrom: ${name} (${email})`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
   };
 
@@ -1129,165 +1387,162 @@ function Contact() {
       <PageHero
         eyebrow="Contact"
         title="Let’s build something meaningful."
-        description="I’m actively exploring entry-level Software Engineer and Full Stack Developer opportunities and would love to connect about a role, collaboration, or idea."
+        description="I am actively exploring entry-level Software Engineer and Full Stack Developer roles, internships, and collaborative software projects."
       />
 
-      <section className="content-section">
-        <div className="container contact-layout">
-          <Reveal>
-            <article className="surface-card contact-card">
-              <BrandWatermark />
-              <span className="eyebrow">
-                <span className="eyebrow-dot" />
-                Reach out
-              </span>
-              <h2 style={{ marginTop: 14 }}>I’m just a message away.</h2>
-              <p>Have an open role or a project in mind? Send a note and I’ll get back to you.</p>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="contact-grid">
+            {/* Direct Contact Cards */}
+            <Reveal>
+              <div>
+                <h2 className="text-headline-md" style={{ color: 'var(--color-secondary)', marginBottom: 16 }}>
+                  Direct Channels
+                </h2>
+                <p className="text-body-md text-muted">
+                  Feel free to send a direct email, give a call, or connect on professional networks.
+                  I typically respond within 24 hours.
+                </p>
 
-              <div className="contact-options">
-                <div
-                  className="contact-option interactive-contact"
-                  onClick={copyEmail}
-                  role="button"
-                  tabIndex={0}
-                  title="Click to copy email"
-                >
-                  <span className="icon-box">
-                    <Mail size={18} />
-                  </span>
-                  <span>
-                    <small>Email · Click to copy</small>
-                    <strong>{profile.email}</strong>
-                  </span>
-                  <span className="copy-badge">
-                    {copiedEmail ? <CheckCircle2 size={16} color="#10b981" /> : <ExternalLink size={14} />}
-                  </span>
+                <div className="contact-options">
+                  <div
+                    className="contact-card-interactive"
+                    onClick={handleCopyEmail}
+                    role="button"
+                    tabIndex={0}
+                    title="Click to copy email address"
+                  >
+                    <div className="contact-card-info">
+                      <span className="contact-card-label">Email · Click to Copy</span>
+                      <span className="contact-card-value">{profile.email}</span>
+                    </div>
+                    <div>
+                      {copied ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#10b981', fontSize: 13 }}>
+                          <Check size={16} /> Copied!
+                        </span>
+                      ) : (
+                        <Copy size={18} style={{ color: 'var(--color-primary)' }} />
+                      )}
+                    </div>
+                  </div>
+
+                  <a className="contact-card-interactive" href={`tel:${profile.phone}`}>
+                    <div className="contact-card-info">
+                      <span className="contact-card-label">Direct Phone</span>
+                      <span className="contact-card-value">{profile.phone}</span>
+                    </div>
+                    <Phone size={18} style={{ color: 'var(--color-primary)' }} />
+                  </a>
+
+                  <a
+                    className="contact-card-interactive"
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <div className="contact-card-info">
+                      <span className="contact-card-label">LinkedIn</span>
+                      <span className="contact-card-value">Connect on LinkedIn</span>
+                    </div>
+                    <ExternalLink size={18} style={{ color: 'var(--color-primary)' }} />
+                  </a>
+
+                  <div className="contact-card-interactive" style={{ cursor: 'default' }}>
+                    <div className="contact-card-info">
+                      <span className="contact-card-label">Current Base</span>
+                      <span className="contact-card-value">{profile.location}</span>
+                    </div>
+                    <MapPin size={18} style={{ color: 'var(--color-primary)' }} />
+                  </div>
                 </div>
 
-                <a className="contact-option" href={`tel:${profile.phone}`}>
-                  <span className="icon-box">
-                    <Rocket size={18} />
-                  </span>
-                  <span>
-                    <small>Direct Phone</small>
-                    <strong>{profile.phone}</strong>
-                  </span>
-                </a>
-
-                <a
-                  className="contact-option"
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span className="icon-box">
-                    <BriefcaseBusiness size={18} />
-                  </span>
-                  <span>
-                    <small>LinkedIn</small>
-                    <strong>Connect on LinkedIn</strong>
-                  </span>
-                  <ExternalLink size={14} style={{ marginLeft: 'auto', color: 'var(--cyan-primary)' }} />
-                </a>
-
-                <div className="contact-option">
-                  <span className="icon-box">
-                    <MapPin size={18} />
-                  </span>
-                  <span>
-                    <small>Location</small>
-                    <strong>{profile.location}</strong>
-                  </span>
+                <div style={{ marginTop: 24 }}>
+                  <a
+                    className="btn-primary"
+                    href="/Abhay_Golande_Resume_AI_Engineer.docx"
+                    download
+                  >
+                    Download Résumé <FileDown size={15} />
+                  </a>
                 </div>
               </div>
-            </article>
-          </Reveal>
+            </Reveal>
 
-          <Reveal delay={1}>
-            <article className="surface-card contact-card">
-              <BrandWatermark />
-              <h2>Send a message</h2>
-              <form className="contact-form" onSubmit={submitForm}>
-                <div className="form-row">
-                  <div className="field">
-                    <label htmlFor="name">Your name</label>
-                    <input id="name" name="name" autoComplete="name" required placeholder="Jane Smith" />
+            {/* Email Form */}
+            <Reveal>
+              <div className="editorial-card" style={{ padding: 32 }}>
+                <h3 className="text-label-lg" style={{ color: 'var(--color-secondary)', marginBottom: 8 }}>
+                  Send a Message
+                </h3>
+                <p className="text-body-sm text-muted" style={{ marginBottom: 20 }}>
+                  This pre-populates an email draft in your default email client ready to send.
+                </p>
+
+                <form className="contact-form" onSubmit={handleFormSubmit}>
+                  <div className="contact-form-row">
+                    <div>
+                      <label htmlFor="name" className="text-caption text-muted" style={{ display: 'block', marginBottom: 6 }}>
+                        YOUR NAME
+                      </label>
+                      <input
+                        id="name"
+                        name="name"
+                        required
+                        className="editorial-input"
+                        placeholder="e.g. Alex Sharma"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="email" className="text-caption text-muted" style={{ display: 'block', marginBottom: 6 }}>
+                        EMAIL ADDRESS
+                      </label>
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        className="editorial-input"
+                        placeholder="alex@company.com"
+                      />
+                    </div>
                   </div>
-                  <div className="field">
-                    <label htmlFor="email">Email address</label>
-                    <input
-                      id="email"
-                      type="email"
-                      name="email"
-                      autoComplete="email"
+
+                  <div>
+                    <label htmlFor="message" className="text-caption text-muted" style={{ display: 'block', marginBottom: 6 }}>
+                      MESSAGE OR PROJECT SCOPE
+                    </label>
+                    <textarea
+                      id="message"
+                      name="message"
                       required
-                      placeholder="jane@example.com"
+                      className="editorial-input"
+                      placeholder="Tell me about the engineering role, team, or project idea..."
                     />
                   </div>
-                </div>
-                <div className="field">
-                  <label htmlFor="message">What’s on your mind?</label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    required
-                    placeholder="Tell me a little about the opportunity or idea..."
-                  />
-                </div>
-                <button className="button button-primary" type="submit">
-                  Open email draft <Send size={15} />
-                </button>
-                <p className="form-note">
-                  This prepares an email draft in your default email client ready to send.
-                </p>
-              </form>
-            </article>
-          </Reveal>
+
+                  <button className="btn-primary" type="submit" style={{ width: '100%', justifyContent: 'center' }}>
+                    Draft Message <Send size={15} />
+                  </button>
+                </form>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
-
-      <div className="container">
-        <CallToAction />
-      </div>
     </main>
   );
 }
 
-// MAIN APP SHELL
+// ==========================================================================
+// MAIN APP COMPONENT
+// ==========================================================================
 function App() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ag-theme');
-      if (saved === 'dark' || saved === 'light') return saved;
-      return 'light'; // Default is white (light)
-    } catch {
-      return 'light';
-    }
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add(theme);
-    document.documentElement.setAttribute('data-theme', theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#070B13' : '#ffffff');
-    try {
-      localStorage.setItem('ag-theme', theme);
-    } catch {
-      // storage unavailable
-    }
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
   const [currentPath, setCurrentPath] = useState(() => {
     const path = window.location.pathname;
     return path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path || '/';
   });
 
-  // Track popstate for browser back/forward navigation
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
@@ -1299,28 +1554,18 @@ function App() {
 
   const page = pageInfo[currentPath] ? currentPath : '/';
 
-  // Synchronize document title and scroll on page change
   useEffect(() => {
     document.title = pageInfo[page][1];
     if (window.location.hash) {
-      document.querySelector(window.location.hash)?.scrollIntoView();
+      setTimeout(() => {
+        document.querySelector(window.location.hash)?.scrollIntoView();
+      }, 50);
     } else {
       window.scrollTo(0, 0);
     }
   }, [page]);
 
-  // Ambient mouse spotlight tracker for desktop (fine pointer devices only)
-  useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return undefined;
-    const handleMouseMove = (e) => {
-      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-    };
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const content = {
+  const view = {
     '/': <Home />,
     '/about': <About />,
     '/stack': <Stack />,
@@ -1331,9 +1576,16 @@ function App() {
 
   return (
     <div className="site-shell">
-      <div className="mouse-spotlight" aria-hidden="true" />
-      <Header active={page} theme={theme} onToggleTheme={toggleTheme} />
-      {content}
+      <div className="spatial-atmosphere" aria-hidden="true">
+        <div className="spatial-orb orb-1" />
+        <div className="spatial-orb orb-2" />
+        <div className="spatial-orb orb-3" />
+        <div className="spatial-orb orb-4" />
+        <div className="spatial-grid-overlay" />
+      </div>
+      <VisionQuickDock active={page} />
+      <Header active={page} />
+      {view}
       <Footer />
     </div>
   );

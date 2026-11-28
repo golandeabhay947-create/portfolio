@@ -945,47 +945,71 @@ textarea.editorial-input {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
 }
 
 .hero-portrait-frame {
   position: relative;
   width: 100%;
-  max-width: 420px;
-  aspect-ratio: 4 / 5;
+  max-width: 560px;
+  aspect-ratio: 16 / 9.6;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--glass-border-bright);
-  box-shadow: var(--glass-shadow-card-hover);
-  background: rgba(15, 18, 28, 0.5);
+  box-shadow: 
+    0 24px 60px -15px rgba(0, 0, 0, 0.8),
+    0 0 35px -5px rgba(56, 189, 248, 0.2),
+    var(--glass-specular-bevel);
+  background: 
+    radial-gradient(circle at 75% 35%, rgba(56, 189, 248, 0.12), transparent 55%),
+    rgba(14, 18, 28, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hero-portrait-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  filter: contrast(1.05) brightness(0.98);
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  filter: contrast(1.04) brightness(0.98);
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .hero-portrait-frame:hover .hero-portrait-img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 .hero-portrait-caption {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 16px 20px;
-  background: linear-gradient(to top, rgba(11, 14, 22, 0.95), transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
+  padding: 8px 18px;
+  background: rgba(11, 14, 22, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13.5px;
+  font-size: 13px;
   color: #f1f5f9;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .hero-portrait-caption {
+    padding: 6px 12px;
+    font-size: 11px;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+  }
 }
 
 /* ==========================================================================
@@ -1562,4 +1586,171 @@ textarea.editorial-input {
     opacity: 1 !important;
     transform: none !important;
   }
+  .splash-overlay {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   ANIMATED INTRO SPLASH SCREEN
+   ========================================================================== */
+
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background-color: #07090e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.65s;
+  visibility: visible;
+  opacity: 1;
+}
+
+.splash-overlay.fade-out {
+  opacity: 0;
+  transform: scale(1.03);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-ambient-glow {
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(69, 92, 233, 0.18) 45%, transparent 70%);
+  filter: blur(120px);
+  pointer-events: none;
+  animation: splash-pulse-glow 3.5s infinite alternate ease-in-out;
+}
+
+@keyframes splash-pulse-glow {
+  0% { transform: scale(0.9); opacity: 0.45; }
+  100% { transform: scale(1.18); opacity: 0.75; }
+}
+
+.splash-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  max-width: 780px;
+}
+
+.splash-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+  margin-bottom: 24px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.splash-name {
+  font-size: clamp(38px, 7.5vw, 78px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-transform: uppercase;
+  margin-bottom: 26px;
+  line-height: 1.05;
+  text-shadow: 0 0 35px rgba(56, 189, 248, 0.45), 0 4px 20px rgba(0, 0, 0, 0.8);
+}
+
+.splash-greeting-capsule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 26px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  margin-bottom: 32px;
+}
+
+.splash-greeting-text {
+  font-size: clamp(24px, 4.5vw, 38px);
+  font-weight: 600;
+  color: #38bdf8;
+  display: inline-block;
+  animation: splash-greeting-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+}
+
+@keyframes splash-greeting-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.splash-greeting-lang {
+  font-size: 13.5px;
+  color: #94a3b8;
+  font-weight: 500;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  padding-left: 12px;
+}
+
+.splash-progress-track {
+  width: 220px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.splash-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  border-radius: 9999px;
+  transition: width 0.2s linear;
+}
+
+.splash-skip-btn {
+  position: absolute;
+  bottom: 28px;
+  right: 28px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  padding: 8px 18px;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.splash-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-1px);
 }

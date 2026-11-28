@@ -118,6 +118,99 @@ function Link({ href, children, className = '', onClick, ...props }) {
   );
 }
 
+// 15 Multilingual Greetings for Animated Intro Splash Screen
+const GREETINGS = [
+  { lang: 'English', text: 'Hello' },
+  { lang: 'Hindi', text: 'नमस्ते' },
+  { lang: 'Marathi', text: 'नमस्कार' },
+  { lang: 'Spanish', text: '¡Hola!' },
+  { lang: 'French', text: 'Bonjour' },
+  { lang: 'Japanese', text: 'こんにちは' },
+  { lang: 'German', text: 'Hallo' },
+  { lang: 'Arabic', text: 'مرحباً' },
+  { lang: 'Bengali', text: 'নমস্কার' },
+  { lang: 'Russian', text: 'Привет' },
+  { lang: 'Chinese', text: '你好' },
+  { lang: 'Italian', text: 'Ciao' },
+  { lang: 'Tamil', text: 'வணக்கம்' },
+  { lang: 'Portuguese', text: 'Olá' },
+  { lang: 'Korean', text: '안녕하세요' },
+];
+
+function SplashScreen({ onComplete }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFading, setIsFading] = useState(false);
+
+  useEffect(() => {
+    // Check prefers-reduced-motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onComplete();
+      return undefined;
+    }
+
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => {
+        if (prev < GREETINGS.length - 1) {
+          return prev + 1;
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            setIsFading(true);
+            setTimeout(() => {
+              onComplete();
+            }, 650);
+          }, 300);
+          return prev;
+        }
+      });
+    }, 220);
+
+    return () => clearInterval(interval);
+  }, [onComplete]);
+
+  const handleSkip = () => {
+    setIsFading(true);
+    setTimeout(() => {
+      onComplete();
+    }, 250);
+  };
+
+  return (
+    <div className={`splash-overlay ${isFading ? 'fade-out' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome Introduction">
+      <div className="splash-ambient-glow" />
+
+      <div className="splash-content">
+        <div className="splash-eyebrow">
+          <span className="brand-dot" />
+          <span>PORTFOLIO INTRO</span>
+        </div>
+
+        <h1 className="splash-name">ABHAY GOLANDE</h1>
+
+        <div className="splash-greeting-capsule">
+          <span className="splash-greeting-text" key={currentIndex}>
+            {GREETINGS[currentIndex].text}
+          </span>
+          <span className="splash-greeting-lang">
+            {GREETINGS[currentIndex].lang}
+          </span>
+        </div>
+
+        <div className="splash-progress-track">
+          <div
+            className="splash-progress-bar"
+            style={{ width: `${((currentIndex + 1) / GREETINGS.length) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      <button className="splash-skip-btn" onClick={handleSkip} type="button" aria-label="Skip Introduction">
+        Skip intro <ArrowRight size={13} />
+      </button>
+    </div>
+  );
+}
+
 // Intersection Observer Reveal (strictly respects prefers-reduced-motion)
 function Reveal({ children, className = '' }) {
   const ref = useRef(null);
@@ -1538,6 +1631,26 @@ function Contact() {
 // MAIN APP COMPONENT
 // ==========================================================================
 function App() {
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const seen = sessionStorage.getItem('abhay_portfolio_intro_seen');
+        if (seen === 'true') return false;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  const handleSplashComplete = () => {
+    setShowSplash(false);
+    try {
+      sessionStorage.setItem('abhay_portfolio_intro_seen', 'true');
+    } catch {}
+  };
+
   const [currentPath, setCurrentPath] = useState(() => {
     const path = window.location.pathname;
     return path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path || '/';
@@ -1576,6 +1689,7 @@ function App() {
 
   return (
     <div className="site-shell">
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <div className="spatial-atmosphere" aria-hidden="true">
         <div className="spatial-orb orb-1" />
         <div className="spatial-orb orb-2" />

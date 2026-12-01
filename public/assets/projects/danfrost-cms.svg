@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg-cms" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B12"/>
+      <stop offset="100%" stop-color="#0E1525"/>
+    </linearGradient>
+    <linearGradient id="accent-cms" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg-cms)"/>
+  <rect x="24" y="20" width="752" height="410" rx="12" fill="#0B111E" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <path d="M24 32C24 25.37 29.37 20 36 20H764C770.63 20 776 25.37 776 32V56H24V32Z" fill="#101829"/>
+  <line x1="24" y1="56" x2="776" y2="56" stroke="#1E293B"/>
+  <circle cx="44" cy="38" r="4.5" fill="#EF4444" opacity="0.8"/>
+  <circle cx="60" cy="38" r="4.5" fill="#F59E0B" opacity="0.8"/>
+  <circle cx="76" cy="38" r="4.5" fill="#10B981" opacity="0.8"/>
+  <text x="100" y="42" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#F8FAFC">Danfrost CMS · Admin &amp; API Console</text>
+  <rect x="634" y="28" width="124" height="20" rx="10" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.35)"/>
+  <text x="696" y="41.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#60A5FA">RBAC · SQL ENGINE</text>
+
+  <!-- Sidebar -->
+  <rect x="24" y="56" width="164" height="374" fill="#090E1A"/>
+  <line x1="188" y1="56" x2="188" y2="430" stroke="#1E293B"/>
+  <text x="42" y="84" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#64748B">COLLECTIONS</text>
+  <rect x="36" y="96" width="140" height="28" rx="6" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.3)"/>
+  <text x="50" y="114" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#38BDF8">Content Entries</text>
+  <text x="50" y="148" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">REST Endpoints</text>
+  <text x="50" y="176" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Roles &amp; Permissions</text>
+  <text x="50" y="204" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Auth Sessions</text>
+  <text x="50" y="232" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">SQL Schemas</text>
+
+  <!-- RBAC Roles Box -->
+  <rect x="36" y="300" width="140" height="110" rx="8" fill="#0F172A" stroke="#1E293B"/>
+  <text x="48" y="322" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#94A3B8">ACTIVE ROLES</text>
+  <text x="48" y="346" font-family="Inter, sans-serif" font-size="10" fill="#38BDF8">● Super Admin</text>
+  <text x="48" y="368" font-family="Inter, sans-serif" font-size="10" fill="#60A5FA">● Content Editor</text>
+  <text x="48" y="390" font-family="Inter, sans-serif" font-size="10" fill="#94A3B8">● API Consumer</text>
+
+  <!-- Main Panel: REST API Endpoints -->
+  <text x="208" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">REST API Services &amp; RBAC Middleware</text>
+
+  <!-- Route Rows -->
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="10">
+    <rect x="208" y="102" width="548" height="38" rx="6" fill="#101829" stroke="#1E293B"/>
+    <rect x="220" y="112" width="46" height="18" rx="4" fill="rgba(16,185,129,0.16)"/>
+    <text x="243" y="124.5" text-anchor="middle" fill="#34D399" font-weight="700">POST</text>
+    <text x="280" y="124.5" fill="#F8FAFC">/api/v1/auth/login</text>
+    <text x="560" y="124.5" font-family="Inter, sans-serif" fill="#94A3B8">Token Auth · Public</text>
+
+    <rect x="208" y="148" width="548" height="38" rx="6" fill="#101829" stroke="#1E293B"/>
+    <rect x="220" y="158" width="46" height="18" rx="4" fill="rgba(56,189,248,0.16)"/>
+    <text x="243" y="170.5" text-anchor="middle" fill="#38BDF8" font-weight="700">GET</text>
+    <text x="280" y="170.5" fill="#F8FAFC">/api/v1/cms/pages</text>
+    <text x="560" y="170.5" font-family="Inter, sans-serif" fill="#94A3B8">SQL Query · Editor+</text>
+
+    <rect x="208" y="194" width="548" height="38" rx="6" fill="#101829" stroke="#1E293B"/>
+    <rect x="220" y="204" width="46" height="18" rx="4" fill="rgba(59,130,246,0.18)"/>
+    <text x="243" y="216.5" text-anchor="middle" fill="#60A5FA" font-weight="700">PUT</text>
+    <text x="280" y="216.5" fill="#F8FAFC">/api/v1/cms/sections/:id</text>
+    <text x="560" y="216.5" font-family="Inter, sans-serif" fill="#94A3B8">RBAC Guard · Admin</text>
+  </g>
+
+  <!-- Bottom Split: SQL Schema + RBAC Matrix -->
+  <rect x="208" y="250" width="268" height="162" rx="8" fill="#101829" stroke="#1E293B"/>
+  <text x="224" y="274" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#F8FAFC">SQL Database Schema</text>
+  <text x="224" y="298" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#38BDF8">users (id, email, role_id)</text>
+  <text x="224" y="320" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94A3B8">roles (id, name, permissions)</text>
+  <text x="224" y="342" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94A3B8">contents (id, slug, body, author)</text>
+  <text x="224" y="364" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94A3B8">audit_logs (id, user_id, action)</text>
+  <rect x="224" y="380" width="134" height="20" rx="4" fill="rgba(59,130,246,0.12)"/>
+  <text x="234" y="393.5" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#60A5FA">Node.js · Express.js</text>
+
+  <rect x="490" y="250" width="266" height="162" rx="8" fill="#101829" stroke="#1E293B"/>
+  <text x="506" y="274" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#F8FAFC">Role-Based Access Control</text>
+  <text x="506" y="300" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Admin</text>
+  <rect x="572" y="290" width="168" height="14" rx="7" fill="rgba(56,189,248,0.15)"/>
+  <text x="582" y="300" font-family="Inter, sans-serif" font-size="8.5" fill="#38BDF8">Read · Write · Publish · Users</text>
+
+  <text x="506" y="330" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Editor</text>
+  <rect x="572" y="320" width="132" height="14" rx="7" fill="rgba(59,130,246,0.15)"/>
+  <text x="582" y="330" font-family="Inter, sans-serif" font-size="8.5" fill="#60A5FA">Read · Write · Drafts</text>
+
+  <text x="506" y="360" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Viewer</text>
+  <rect x="572" y="350" width="84" height="14" rx="7" fill="rgba(148,163,184,0.15)"/>
+  <text x="582" y="360" font-family="Inter, sans-serif" font-size="8.5" fill="#CBD5E1">Read Published</text>
+
+  <text x="506" y="394" font-family="Inter, sans-serif" font-size="9" fill="#34D399">● Auth Middleware Verified</text>
+</svg>

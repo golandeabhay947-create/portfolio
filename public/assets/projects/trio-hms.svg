@@ -1,115 +1,101 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
   <defs>
-    <linearGradient id="trio-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#081225"/>
-      <stop offset="50%" stop-color="#0c1b33"/>
-      <stop offset="100%" stop-color="#040a14"/>
+    <linearGradient id="bg-trio" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070C16"/>
+      <stop offset="100%" stop-color="#0D1626"/>
     </linearGradient>
-    <linearGradient id="cyan-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#00f2fe"/>
-      <stop offset="100%" stop-color="#06b6d4"/>
+    <linearGradient id="card-trio" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141E30"/>
+      <stop offset="100%" stop-color="#0F1726"/>
     </linearGradient>
-    <linearGradient id="card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.08)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+    <linearGradient id="accent-trio" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
   </defs>
 
-  <!-- Background Canvas -->
-  <rect width="800" height="450" fill="url(#trio-bg)" rx="16"/>
-  
-  <!-- Subtle Grid Lines -->
-  <g opacity="0.12" stroke="#00f2fe" stroke-width="1">
-    <line x1="0" y1="75" x2="800" y2="75"/>
-    <line x1="0" y1="150" x2="800" y2="150"/>
-    <line x1="0" y1="225" x2="800" y2="225"/>
-    <line x1="0" y1="300" x2="800" y2="300"/>
-    <line x1="0" y1="375" x2="800" y2="375"/>
-    <line x1="160" y1="0" x2="160" y2="450"/>
-    <line x1="320" y1="0" x2="320" y2="450"/>
-    <line x1="480" y1="0" x2="480" y2="450"/>
-    <line x1="640" y1="0" x2="640" y2="450"/>
+  <rect width="800" height="450" fill="url(#bg-trio)"/>
+
+  <!-- Browser Chrome -->
+  <rect x="24" y="20" width="752" height="410" rx="12" fill="#0B111E" stroke="#1E293B" stroke-width="1.5"/>
+  <path d="M24 32C24 25.37 29.37 20 36 20H764C770.63 20 776 25.37 776 32V56H24V32Z" fill="#101829"/>
+  <line x1="24" y1="56" x2="776" y2="56" stroke="#1E293B" stroke-width="1"/>
+  <circle cx="44" cy="38" r="4.5" fill="#EF4444" opacity="0.8"/>
+  <circle cx="60" cy="38" r="4.5" fill="#F59E0B" opacity="0.8"/>
+  <circle cx="76" cy="38" r="4.5" fill="#10B981" opacity="0.8"/>
+  <rect x="260" y="28" width="280" height="20" rx="10" fill="#080C15" stroke="#1E293B"/>
+  <text x="400" y="42" text-anchor="middle" font-family="Inter, Plus Jakarta Sans, sans-serif" font-size="10" fill="#64748B">trio-hns.vercel.app/operations</text>
+
+  <!-- App Left Sidebar -->
+  <rect x="24" y="56" width="156" height="374" fill="#090E1A"/>
+  <line x1="180" y1="56" x2="180" y2="430" stroke="#1E293B" stroke-width="1"/>
+  <text x="42" y="88" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">TRIO <tspan fill="#38BDF8">HMS</tspan></text>
+  <text x="42" y="103" font-family="Inter, sans-serif" font-size="9" fill="#64748B">Clinical Operations</text>
+
+  <!-- Sidebar Nav Items -->
+  <rect x="36" y="122" width="132" height="30" rx="6" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.3)"/>
+  <circle cx="50" cy="137" r="3" fill="#38BDF8"/>
+  <text x="62" y="141" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#F8FAFC">Ward Telemetry</text>
+  <text x="48" y="176" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Patient Queue</text>
+  <text x="48" y="206" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Bed Allocation</text>
+  <text x="48" y="236" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">OT Schedule</text>
+  <text x="48" y="266" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Diagnostics</text>
+  <text x="48" y="296" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Billing &amp; Records</text>
+
+  <!-- Topbar inside App -->
+  <text x="200" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="600" fill="#F8FAFC">Hospital Bed &amp; ICU Telemetry</text>
+  <rect x="656" y="70" width="100" height="24" rx="12" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.3)"/>
+  <circle cx="670" cy="82" r="3.5" fill="#10B981"/>
+  <text x="680" y="85.5" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#34D399">LIVE SYNC</text>
+
+  <!-- KPI Row -->
+  <rect x="200" y="106" width="176" height="78" rx="8" fill="url(#card-trio)" stroke="#1E293B"/>
+  <text x="216" y="128" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#94A3B8">ICU BEDS AVAILABLE</text>
+  <text x="216" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">18 <tspan font-size="12" font-weight="500" fill="#38BDF8">/ 160 total</tspan></text>
+  <text x="216" y="172" font-family="Inter, sans-serif" font-size="9" fill="#34D399">Ward A · Updated 1m ago</text>
+
+  <rect x="390" y="106" width="176" height="78" rx="8" fill="url(#card-trio)" stroke="#1E293B"/>
+  <text x="406" y="128" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#94A3B8">ACTIVE ADMISSIONS</text>
+  <text x="406" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">142</text>
+  <text x="406" y="172" font-family="Inter, sans-serif" font-size="9" fill="#38BDF8">12 discharges scheduled</text>
+
+  <rect x="580" y="106" width="176" height="78" rx="8" fill="url(#card-trio)" stroke="#1E293B"/>
+  <text x="596" y="128" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#94A3B8">ON-DUTY DOCTORS</text>
+  <text x="596" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">26</text>
+  <text x="596" y="172" font-family="Inter, sans-serif" font-size="9" fill="#94A3B8">Shift B · All depts</text>
+
+  <!-- Main Vitals Monitor -->
+  <rect x="200" y="198" width="366" height="214" rx="8" fill="url(#card-trio)" stroke="#1E293B"/>
+  <text x="216" y="222" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#F8FAFC">ICU Bed #04 · Patient Vitals Stream</text>
+  <text x="216" y="238" font-family="Inter, sans-serif" font-size="9.5" fill="#64748B">SpO2: 98%  ·  BP: 118/76 mmHg  ·  HR: 74 bpm</text>
+
+  <g stroke="#1E293B" stroke-width="0.75">
+    <line x1="216" y1="270" x2="550" y2="270"/>
+    <line x1="216" y1="305" x2="550" y2="305"/>
+    <line x1="216" y1="340" x2="550" y2="340"/>
+    <line x1="216" y1="375" x2="550" y2="375"/>
   </g>
+  <polyline fill="none" stroke="url(#accent-trio)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+    points="216,325 250,325 262,300 270,350 278,265 288,365 296,310 308,325 352,325 364,300 372,350 380,265 390,365 398,310 410,325 454,325 466,300 474,350 482,265 492,365 500,310 512,325 550,325"/>
+  <rect x="216" y="384" width="110" height="18" rx="4" fill="rgba(56,189,248,0.1)"/>
+  <text x="224" y="396" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#38BDF8">SINUS RHYTHM · OK</text>
 
-  <!-- Ambient Glow Orbs -->
-  <circle cx="680" cy="90" r="130" fill="#00f2fe" opacity="0.14" filter="url(#glow)"/>
-  <circle cx="140" cy="360" r="110" fill="#06b6d4" opacity="0.12" filter="url(#glow)"/>
+  <!-- Right Ward Grid Panel -->
+  <rect x="580" y="198" width="176" height="214" rx="8" fill="url(#card-trio)" stroke="#1E293B"/>
+  <text x="596" y="222" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#F8FAFC">Ward Occupancy</text>
+  <text x="596" y="250" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Cardiology</text>
+  <rect x="596" y="258" width="144" height="6" rx="3" fill="#1E293B"/>
+  <rect x="596" y="258" width="118" height="6" rx="3" fill="#3B82F6"/>
 
-  <!-- Application Window Frame -->
-  <rect x="36" y="28" width="728" height="394" rx="14" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(0, 242, 254, 0.25)" stroke-width="1.5"/>
-  
-  <!-- App Header / Navigation Bar -->
-  <rect x="36" y="28" width="728" height="44" rx="14" fill="rgba(11, 17, 30, 0.9)"/>
-  <circle cx="62" cy="50" r="5" fill="#ef4444" opacity="0.85"/>
-  <circle cx="78" cy="50" r="5" fill="#eab308" opacity="0.85"/>
-  <circle cx="94" cy="50" r="5" fill="#22c55e" opacity="0.85"/>
-  
-  <!-- Hospital Branding & System Tag -->
-  <text x="122" y="55" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc" letter-spacing="0.5">TRIO HMS</text>
-  <rect x="200" y="41" width="130" height="18" rx="9" fill="rgba(0,242,254,0.12)" stroke="rgba(0,242,254,0.3)" stroke-width="1"/>
-  <text x="214" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="bold" fill="#00f2fe" letter-spacing="0.8">HOSPITAL SYSTEM</text>
+  <text x="596" y="288" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Neurology</text>
+  <rect x="596" y="296" width="144" height="6" rx="3" fill="#1E293B"/>
+  <rect x="596" y="296" width="96" height="6" rx="3" fill="#38BDF8"/>
 
-  <!-- Live Pulse Dot -->
-  <circle cx="670" cy="50" r="4" fill="#10b981" filter="url(#glow)"/>
-  <text x="684" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="bold" fill="#10b981">OPERATIONAL</text>
+  <text x="596" y="326" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Orthopedics</text>
+  <rect x="596" y="334" width="144" height="6" rx="3" fill="#1E293B"/>
+  <rect x="596" y="334" width="132" height="6" rx="3" fill="#10B981"/>
 
-  <!-- Left Sidebar Mini Menu -->
-  <rect x="54" y="88" width="120" height="314" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(148,163,184,0.1)"/>
-  <rect x="64" y="104" width="100" height="28" rx="6" fill="rgba(0,242,254,0.15)" stroke="rgba(0,242,254,0.3)"/>
-  <text x="80" y="122" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="bold" fill="#00f2fe">Dashboard</text>
-  <text x="80" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">Patients</text>
-  <text x="80" y="190" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">Wards &amp; Beds</text>
-  <text x="80" y="224" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">Staff Roster</text>
-  <text x="80" y="258" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">Pharmacy</text>
-  <text x="80" y="292" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">Reports</text>
-
-  <!-- Main Content Cards -->
-  <!-- Stat Card 1 -->
-  <rect x="190" y="88" width="170" height="82" rx="10" fill="url(#card-grad)" stroke="rgba(0,242,254,0.18)"/>
-  <text x="206" y="112" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="bold" fill="#94a3b8" letter-spacing="0.6">ACTIVE BEDS</text>
-  <text x="206" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="bold" fill="#f8fafc">142 <tspan font-size="12" fill="#00f2fe">/ 160</tspan></text>
-  <text x="206" y="158" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#10b981">88.7% Occupancy Rate</text>
-
-  <!-- Stat Card 2 -->
-  <rect x="376" y="88" width="170" height="82" rx="10" fill="url(#card-grad)" stroke="rgba(0,242,254,0.18)"/>
-  <text x="392" y="112" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="bold" fill="#94a3b8" letter-spacing="0.6">SURGERIES TODAY</text>
-  <text x="392" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="bold" fill="#38bdf8">18</text>
-  <text x="392" y="158" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#38bdf8">4 in progress · 14 scheduled</text>
-
-  <!-- Stat Card 3 -->
-  <rect x="562" y="88" width="182" height="82" rx="10" fill="url(#card-grad)" stroke="rgba(0,242,254,0.18)"/>
-  <text x="578" y="112" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="bold" fill="#94a3b8" letter-spacing="0.6">ON-CALL SPECIALISTS</text>
-  <text x="578" y="142" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="bold" fill="#f8fafc">26</text>
-  <text x="578" y="158" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#10b981">Full coverage active</text>
-
-  <!-- Live Vital ECG Telemetry Monitor Graph -->
-  <rect x="190" y="186" width="356" height="216" rx="12" fill="url(#card-grad)" stroke="rgba(0,242,254,0.2)"/>
-  <text x="210" y="214" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">Live ICU Patient Telemetry</text>
-  <text x="210" y="228" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#94a3b8">Real-time vitals monitoring · Landmark Techedge Engine</text>
-
-  <!-- ECG Waveform Polyline -->
-  <polyline fill="none" stroke="#00f2fe" stroke-width="2.5" filter="url(#glow)"
-    points="206,310 240,310 252,285 260,335 268,260 278,350 286,295 296,310 340,310 352,285 360,335 368,260 378,350 386,295 396,310 440,310 452,285 460,335 468,260 478,350 486,295 496,310 530,310"/>
-  <text x="440" y="380" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="bold" fill="#00f2fe">74 BPM · Stable</text>
-
-  <!-- Right Side Patients Activity Table Card -->
-  <rect x="562" y="186" width="182" height="216" rx="12" fill="url(#card-grad)" stroke="rgba(0,242,254,0.2)"/>
-  <text x="578" y="214" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="bold" fill="#f8fafc">Recent Admissions</text>
-  <g font-family="Plus Jakarta Sans, sans-serif" font-size="9">
-    <rect x="574" y="230" width="158" height="36" rx="6" fill="rgba(255,255,255,0.04)"/>
-    <text x="584" y="246" font-weight="bold" fill="#f8fafc">Ward A - Bed 04</text>
-    <text x="584" y="258" fill="#10b981">Admitted · Cardiology</text>
-    <rect x="574" y="274" width="158" height="36" rx="6" fill="rgba(255,255,255,0.04)"/>
-    <text x="584" y="290" font-weight="bold" fill="#f8fafc">Ward C - Bed 12</text>
-    <text x="584" y="302" fill="#38bdf8">Observation · Surgery</text>
-    <rect x="574" y="318" width="158" height="36" rx="6" fill="rgba(255,255,255,0.04)"/>
-    <text x="584" y="334" font-weight="bold" fill="#f8fafc">ICU - Bed 02</text>
-    <text x="584" y="346" fill="#f59e0b">Telemetry Monitor</text>
-    <rect x="574" y="362" width="158" height="28" rx="6" fill="rgba(0,242,254,0.1)" stroke="rgba(0,242,254,0.25)"/>
-    <text x="608" y="380" font-weight="bold" fill="#00f2fe">View all 42 beds</text>
-  </g>
+  <text x="596" y="364" font-family="Inter, sans-serif" font-size="9.5" fill="#94A3B8">Emergency</text>
+  <rect x="596" y="372" width="144" height="6" rx="3" fill="#1E293B"/>
+  <rect x="596" y="372" width="108" height="6" rx="3" fill="#3B82F6"/>
 </svg>

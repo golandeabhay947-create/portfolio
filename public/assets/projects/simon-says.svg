@@ -1,60 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
   <defs>
-    <linearGradient id="sim-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#111827"/>
-      <stop offset="50%" stop-color="#1f2937"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+    <linearGradient id="bg-sim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B12"/>
+      <stop offset="100%" stop-color="#0E1525"/>
     </linearGradient>
-    <filter id="glow-sim" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="10" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
+    <linearGradient id="btn-sim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
   </defs>
 
-  <rect width="800" height="450" fill="url(#sim-bg)" rx="16"/>
-  
-  <rect x="36" y="28" width="728" height="394" rx="14" fill="rgba(15, 23, 42, 0.88)" stroke="rgba(244, 63, 94, 0.3)" stroke-width="1.5"/>
-  <rect x="36" y="28" width="728" height="44" rx="14" fill="rgba(11, 17, 30, 0.95)"/>
-  <circle cx="62" cy="50" r="5" fill="#ef4444" opacity="0.85"/>
-  <circle cx="78" cy="50" r="5" fill="#eab308" opacity="0.85"/>
-  <circle cx="94" cy="50" r="5" fill="#22c55e" opacity="0.85"/>
-  
-  <text x="122" y="55" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc">Simon Says Game</text>
-  <rect x="260" y="41" width="140" height="18" rx="9" fill="rgba(244,63,94,0.15)" stroke="rgba(244,63,94,0.3)"/>
-  <text x="274" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="bold" fill="#fb7185">MEMORY ARCADE</text>
+  <rect width="800" height="450" fill="url(#bg-sim)"/>
+  <rect x="24" y="20" width="752" height="410" rx="12" fill="#0B111E" stroke="#1E293B" stroke-width="1.5"/>
 
-  <!-- Left: Game Circular Console -->
-  <g transform="translate(220, 245)">
-    <!-- Green Quadrant (Top Left) -->
-    <path d="M -15 -15 L -95 -15 A 110 110 0 0 1 -15 -95 Z" fill="#10b981" stroke="#059669" stroke-width="2" filter="url(#glow-sim)" opacity="0.9"/>
-    <!-- Red Quadrant (Top Right) -->
-    <path d="M 15 -15 L 15 -95 A 110 110 0 0 1 95 -15 Z" fill="#f43f5e" stroke="#e11d48" stroke-width="2" filter="url(#glow-sim)" opacity="0.9"/>
-    <!-- Yellow Quadrant (Bottom Left) -->
-    <path d="M -15 15 L -95 15 A 110 110 0 0 0 -15 95 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2" filter="url(#glow-sim)" opacity="0.9"/>
-    <!-- Blue Quadrant (Bottom Right) -->
-    <path d="M 15 15 L 15 95 A 110 110 0 0 0 95 15 Z" fill="#06b6d4" stroke="#0891b2" stroke-width="2" filter="url(#glow-sim)" opacity="0.9"/>
-    <!-- Center Console Hub -->
-    <circle cx="0" cy="0" r="36" fill="#0f172a" stroke="#334155" stroke-width="3"/>
-    <text x="-22" y="-4" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="bold" fill="#f8fafc">SIMON</text>
-    <text x="-18" y="12" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="bold" fill="#00f2fe">GAME</text>
+  <!-- Header -->
+  <path d="M24 32C24 25.37 29.37 20 36 20H764C770.63 20 776 25.37 776 32V56H24V32Z" fill="#101829"/>
+  <line x1="24" y1="56" x2="776" y2="56" stroke="#1E293B"/>
+  <circle cx="44" cy="38" r="4.5" fill="#EF4444" opacity="0.8"/>
+  <circle cx="60" cy="38" r="4.5" fill="#F59E0B" opacity="0.8"/>
+  <circle cx="76" cy="38" r="4.5" fill="#10B981" opacity="0.8"/>
+  <text x="100" y="42" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#F8FAFC">Simon Says · Browser Memory Game</text>
+  <rect x="626" y="28" width="132" height="20" rx="10" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)"/>
+  <text x="692" y="41.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#38BDF8">ES6+ · ZERO DEPS</text>
+
+  <!-- Left: Interactive Quadrant Board -->
+  <g transform="translate(225, 242)">
+    <circle cx="0" cy="0" r="126" fill="#070A12" stroke="#1E293B" stroke-width="2"/>
+    <path d="M -10 -10 L -104 -10 A 104 104 0 0 1 -10 -104 Z" fill="#10B981" opacity="0.9"/>
+    <path d="M 10 -10 L 10 -104 A 104 104 0 0 1 104 -10 Z" fill="#EF4444" opacity="0.9"/>
+    <path d="M -10 10 L -104 10 A 104 104 0 0 0 -10 104 Z" fill="#F59E0B" opacity="0.9"/>
+    <path d="M 10 10 L 10 104 A 104 104 0 0 0 104 10 Z" fill="#38BDF8" opacity="0.95"/>
+    <circle cx="0" cy="0" r="36" fill="#0B111E" stroke="#334155" stroke-width="2.5"/>
+    <text x="0" y="-2" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" fill="#F8FAFC">SIMON</text>
+    <text x="0" y="13" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" fill="#38BDF8">LVL 12</text>
   </g>
 
-  <!-- Right: Score Panel & Dynamic Gameplay -->
-  <rect x="420" y="88" width="326" height="314" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(244,63,94,0.2)"/>
-  <text x="444" y="122" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="bold" fill="#f8fafc">Current Challenge</text>
-  <text x="444" y="138" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">Interactive progressive sequence game</text>
+  <!-- Right: State & Telemetry -->
+  <rect x="410" y="78" width="342" height="332" rx="10" fill="#101829" stroke="#1E293B"/>
+  <text x="434" y="108" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">Gameplay State Engine</text>
+  <text x="434" y="126" font-family="Inter, sans-serif" font-size="10" fill="#94A3B8">Algorithmic sequence &amp; input validation</text>
 
-  <rect x="444" y="156" width="278" height="64" rx="8" fill="rgba(244,63,94,0.1)" stroke="rgba(244,63,94,0.25)"/>
-  <text x="460" y="184" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="bold" fill="#fb7185">LEVEL REACHED</text>
-  <text x="460" y="210" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="bold" fill="#f8fafc">Level 12 <tspan font-size="11" fill="#34d399">· High Score: 18</tspan></text>
+  <rect x="434" y="146" width="294" height="72" rx="8" fill="#0B111E" stroke="#253349"/>
+  <text x="452" y="170" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#38BDF8">CURRENT SEQUENCE</text>
+  <text x="452" y="198" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Level 12 <tspan font-size="11.5" font-weight="500" fill="#34D399">· High Score: 18</tspan></text>
 
-  <text x="444" y="248" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="bold" fill="#f8fafc">Key Technical Features:</text>
-  <g font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#94a3b8">
-    <text x="444" y="272">✓ Dynamic algorithmic sequence generation</text>
-    <text x="444" y="294">✓ Progressive audio-visual timing curves</text>
-    <text x="444" y="316">✓ Zero-dependency pure JavaScript DOM state</text>
-    <text x="444" y="338">✓ Touch &amp; keyboard adaptive controls</text>
+  <g font-family="Inter, sans-serif" font-size="10" fill="#CBD5E1">
+    <text x="434" y="250">• Dynamic algorithmic sequence generation</text>
+    <text x="434" y="274">• Adaptive audio-visual timing curves</text>
+    <text x="434" y="298">• Touch &amp; keyboard responsive controls</text>
+    <text x="434" y="322">• Pure vanilla HTML5 / CSS3 / ES6+ JS</text>
   </g>
-  <rect x="444" y="356" width="130" height="32" rx="16" fill="linear-gradient(135deg, #f43f5e, #e11d48)"/>
-  <text x="472" y="376" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="bold" fill="#fff">Play Live Game</text>
+
+  <rect x="434" y="352" width="144" height="34" rx="17" fill="url(#btn-sim)"/>
+  <text x="506" y="373" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#080B12">Play Live Game</text>
 </svg>
